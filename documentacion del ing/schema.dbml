@@ -1,0 +1,75 @@
+// ==========================================
+// DISEÑO DE BASE DE DATOS - BARBERTURNO
+// Motor: Cloud Firestore (NoSQL)
+// Representación estructurada del esquema
+// ==========================================
+
+// COLECCIÓN: users
+// Propósito: Almacena los perfiles de todos los usuarios
+Table users {
+  uid varchar [primary key, note: 'ID de Firebase Auth']
+  email varchar [note: 'Correo electrónico del usuario']
+  fullName varchar [note: 'Nombre completo']
+  phone varchar [note: 'Número telefónico']
+  role varchar [note: 'Valores: client, barber, admin']
+  photoUrl varchar [note: 'URL de foto de perfil (Opcional)']
+  createdAt timestamp [note: 'Fecha de registro']
+  isActive boolean [note: 'Estado de la cuenta']
+}
+
+// COLECCIÓN: barbers
+// Propósito: Datos públicos y de disponibilidad de los barberos
+Table barbers {
+  uid varchar [primary key, ref: - users.uid, note: 'Relación 1:1 con users']
+  name varchar [note: 'Nombre del barbero (Desnormalizado)']
+  specialty varchar [note: 'Especialidad del barbero']
+  photoUrl varchar [note: 'Foto pública (Opcional)']
+  isActive boolean [note: 'Indica si el barbero está disponible para reservas']
+}
+
+// COLECCIÓN: services
+// Propósito: Catálogo de servicios de la barbería
+Table services {
+  id varchar [primary key, note: 'Autogenerado por Firestore']
+  name varchar [note: 'Nombre del servicio']
+  description varchar [note: 'Descripción comercial']
+  price double [note: 'Precio actual del servicio']
+  durationMinutes int [note: 'Duración en minutos (Ej. 30)']
+  imageUrl varchar [note: 'URL de imagen ilustrativa (Opcional)']
+  isActive boolean [note: 'Para habilitar u ocultar el servicio']
+}
+
+// COLECCIÓN: appointments
+// Propósito: Registro transaccional de citas y reservas
+Table appointments {
+  id varchar [primary key, note: 'Autogenerado por Firestore']
+  clientId varchar [ref: > users.uid, note: 'UID del cliente']
+  clientName varchar [note: 'Nombre del cliente (Desnormalizado)']
+  barberId varchar [ref: > barbers.uid, note: 'UID del barbero']
+  barberName varchar [note: 'Nombre del barbero (Desnormalizado)']
+  serviceId varchar [ref: > services.id, note: 'ID del servicio']
+  serviceName varchar [note: 'Nombre del servicio (Desnormalizado por histórico)']
+  servicePrice double [note: 'Precio cobrado en esta cita (Histórico)']
+  dateTime timestamp [note: 'Fecha y hora exacta de la cita']
+  durationMinutes int [note: 'Duración del bloque']
+  status varchar [note: 'Valores: pending, confirmed, rejected, completed, cancelled']
+  notes varchar [note: 'Indicaciones adicionales del cliente']
+  createdAt timestamp [note: 'Fecha de creación de la reserva']
+}
+
+// COLECCIÓN: schedules
+// Propósito: Horarios globales y bloqueos de agenda
+Table schedules {
+  id varchar [primary key, note: 'Documento "config" o Autogenerados (bloqueos)']
+  
+  // Campos para documento "config"
+  openHour int [note: 'Hora de apertura (Ej: 9)']
+  closeHour int [note: 'Hora de cierre (Ej: 20)']
+  slotMinutes int [note: 'Tamaño de celda en minutos (Ej: 30)']
+  workingDays array [note: 'Días laborados (Ej: [1,2,3,4,5,6])']
+  
+  // Campos para documentos de bloqueos (type="block")
+  type varchar [note: 'Valor "block" para identificar un bloqueo']
+  barberId varchar [ref: > barbers.uid, note: 'Barbero que bloquea su horario']
+  dateTime timestamp [note: 'Fecha y hora bloqueada']
+}

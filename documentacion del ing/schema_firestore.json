@@ -1,0 +1,66 @@
+{
+  "__COMENTARIO_ESTRUCTURA__": "Este archivo representa el diseño de la base de datos documental (NoSQL) para Firestore. Las llaves principales representan las COLECCIONES, y dentro de ellas el esquema de sus DOCUMENTOS.",
+
+  "users": {
+    "__UID_FIREBASE_AUTH__": {
+      "email": "cliente@correo.com",
+      "fullName": "Juan Pérez",
+      "phone": "+51999888777",
+      "role": "client", 
+      "photoUrl": "https://url-foto.com",
+      "createdAt": "2026-07-09T10:00:00.000Z",
+      "isActive": true
+    }
+  },
+
+  "barbers": {
+    "__UID_FIREBASE_AUTH__": {
+      "name": "Juan Pérez",
+      "specialty": "Cortes Fade y Barba",
+      "photoUrl": "https://url-foto.com",
+      "isActive": true
+    }
+  },
+
+  "services": {
+    "__AUTO_ID_FIRESTORE__": {
+      "name": "Corte Clásico",
+      "description": "Corte a tijera y máquina con lavado incluido.",
+      "price": 25.0,
+      "durationMinutes": 30,
+      "imageUrl": "https://url-imagen.com",
+      "isActive": true
+    }
+  },
+
+  "appointments": {
+    "__AUTO_ID_FIRESTORE__": {
+      "clientId": "uid_del_cliente",
+      "clientName": "Juan Pérez",
+      "barberId": "uid_del_barbero",
+      "barberName": "Carlos Barbero",
+      "serviceId": "id_del_servicio",
+      "serviceName": "Corte Clásico",
+      "servicePrice": 25.0,
+      "dateTime": "2026-07-15T14:30:00.000Z",
+      "durationMinutes": 30,
+      "status": "pending",
+      "notes": "Llegaré 5 minutos antes.",
+      "createdAt": "2026-07-09T10:30:00.000Z"
+    }
+  },
+
+  "schedules": {
+    "config": {
+      "openHour": 9,
+      "closeHour": 20,
+      "slotMinutes": 30,
+      "workingDays": [1, 2, 3, 4, 5, 6]
+    },
+    "__AUTO_ID_FIRESTORE__": {
+      "type": "block",
+      "barberId": "uid_del_barbero",
+      "dateTime": "2026-07-16T15:00:00.000Z"
+    }
+  }
+}
