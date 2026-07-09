@@ -10,8 +10,23 @@ class AppointmentRepository {
   CollectionReference get _collection =>
       _firestore.collection(AppConstants.appointmentsCollection);
 
-  Future<void> createAppointment(AppointmentModel appointment) {
-    return _collection.add(appointment.toFirestore());
+  Future<void> createAppointment(AppointmentModel appointment) async {
+    // Usamos runTransaction para asegurar exclusión mutua en reservas concurrentes.
+    // Para ello, creamos un ID determinista basado en el barbero y la hora.
+    final docId = '${appointment.barberId}_${appointment.dateTime.millisecondsSinceEpoch}';
+    final docRef = _collection.doc(docId);
+
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(docRef);
+      if (snapshot.exists) {
+        final data = snapshot.data() as Map<String, dynamic>;
+        final status = data['status'] as String?;
+        if (status == AppConstants.appointmentPending || status == AppConstants.appointmentConfirmed) {
+          throw Exception('El horario ya no está disponible. Alguien más lo reservó.');
+        }
+      }
+      transaction.set(docRef, appointment.toFirestore());
+    });
   }
 
   Future<void> updateStatus(String id, String status) {
@@ -33,9 +48,6 @@ class AppointmentRepository {
     });
   }
 
-  /// Agenda de un barbero para un día específico.
-  /// Consulta solo por barberId; el rango del día y el orden se aplican
-  /// en el cliente para no requerir índice compuesto.
   Stream<List<AppointmentModel>> watchBarberAppointmentsForDay({
     required String barberId,
     required DateTime day,
@@ -44,15 +56,12 @@ class AppointmentRepository {
     final end = start.add(const Duration(days: 1));
     return _collection
         .where('barberId', isEqualTo: barberId)
+        .where('dateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .where('dateTime', isLessThan: Timestamp.fromDate(end))
+        .orderBy('dateTime', descending: false)
         .snapshots()
         .map((snap) {
-      final list = snap.docs
-          .map((d) => AppointmentModel.fromFirestore(d))
-          .where((a) =>
-              !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
-          .toList();
-      list.sort((a, b) => a.dateTime.compareTo(b.dateTime));
-      return list;
+      return snap.docs.map((d) => AppointmentModel.fromFirestore(d)).toList();
     });
   }
 
@@ -66,22 +75,20 @@ class AppointmentRepository {
     });
   }
 
-  /// Horas de inicio ya ocupadas por un barbero en un día
-  /// (citas pendientes o confirmadas) para el motor de disponibilidad.
   Future<List<DateTime>> getBusyStarts({
     required String barberId,
     required DateTime day,
   }) async {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
-    final snap =
-        await _collection.where('barberId', isEqualTo: barberId).get();
+    final snap = await _collection
+        .where('barberId', isEqualTo: barberId)
+        .where('dateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .where('dateTime', isLessThan: Timestamp.fromDate(end))
+        .get();
     return snap.docs
         .map((d) => AppointmentModel.fromFirestore(d))
-        .where((a) =>
-            !a.dateTime.isBefore(start) &&
-            a.dateTime.isBefore(end) &&
-            (a.status == AppConstants.appointmentPending ||
+        .where((a) => (a.status == AppConstants.appointmentPending ||
                 a.status == AppConstants.appointmentConfirmed))
         .map((a) => a.dateTime)
         .toList();

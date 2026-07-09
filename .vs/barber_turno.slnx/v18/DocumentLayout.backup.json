@@ -1,0 +1,235 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:linux\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\flutter\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:linux\\flutter\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\runner\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:linux\\runner\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:windows\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\flutter\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:windows\\flutter\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\runner\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:windows\\runner\\CMakeLists.txt.disabled||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1818920125\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-1317578707\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1550506509\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-829916902\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-56046624\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1206171968\\CMakeLists.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 12,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1206171968\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1206171968\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1206171968\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1206171968\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.935Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-56046624\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-56046624\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-56046624\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-56046624\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.903Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-829916902\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-829916902\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-829916902\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-829916902\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.887Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1550506509\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1550506509\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1550506509\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1550506509\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.855Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-1317578707\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-1317578707\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-1317578707\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\-1317578707\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.824Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1818920125\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1818920125\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1818920125\\CMakeLists.txt",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1818920125\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.812Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\runner\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "windows\\runner\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\runner\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "windows\\runner\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.788Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\flutter\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "windows\\flutter\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\flutter\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "windows\\flutter\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.745Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "windows\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\windows\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "windows\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.729Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\runner\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "linux\\runner\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\runner\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "linux\\runner\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.665Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\flutter\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "linux\\flutter\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\flutter\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "linux\\flutter\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.633Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "CMakeLists.txt.disabled",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\CMakeLists.txt.disabled",
+              "RelativeDocumentMoniker": "linux\\CMakeLists.txt.disabled",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\linux\\CMakeLists.txt.disabled",
+              "RelativeToolTip": "linux\\CMakeLists.txt.disabled",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-07-08T07:45:53.62Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "CMakeLists.txt",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt",
+              "RelativeDocumentMoniker": "build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt",
+              "RelativeToolTip": "build\\windows\\x64\\extracted\\firebase_cpp_sdk_windows\\CMakeLists.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-07-08T07:45:53.548Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
