@@ -65,24 +65,24 @@ Objetivo: resolver la gestion informal de citas en barberias independientes. Cad
 
 ### Modulo Cliente
 1. Registro e inicio de sesion        [HECHO]
-2. Visualizacion de servicios          [pendiente]
-3. Seleccion de barbero                [pendiente]
-4. Reserva de cita                     [pendiente]
-5. Consulta y cancelacion de citas     [pendiente]
+2. Visualizacion de servicios          [HECHO]
+3. Seleccion de barbero                [HECHO]
+4. Reserva de cita                     [HECHO]
+5. Consulta y cancelacion de citas     [HECHO]
 
 ### Modulo Barbero
-1. Visualizacion de agenda diaria      [pendiente]
-2. Confirmacion de citas               [pendiente]
-3. Rechazo de citas                    [pendiente]
-4. Bloqueo de horarios no disponibles  [pendiente]
-5. Marcado de clientes atendidos       [pendiente]
+1. Visualizacion de agenda diaria      [HECHO]
+2. Confirmacion de citas               [HECHO]
+3. Rechazo de citas                    [HECHO]
+4. Bloqueo de horarios no disponibles  [HECHO]
+5. Marcado de clientes atendidos       [HECHO]
 
 ### Modulo Administrador
-1. Gestion de servicios (CRUD)         [pendiente]
-2. Gestion de barberos (CRUD)          [pendiente]
-3. Visualizacion de citas programadas  [pendiente]
-4. Configuracion de horarios generales [pendiente]
-5. Consulta basica de ingresos diarios [pendiente]
+1. Gestion de servicios (CRUD)         [HECHO]
+2. Gestion de barberos (CRUD)          [HECHO]
+3. Visualizacion de citas programadas  [HECHO]
+4. Configuracion de horarios generales [HECHO]
+5. Consulta basica de ingresos diarios [HECHO]
 
 ### Funcionalidades del Sistema
 1. Autenticacion de usuarios           [HECHO]
@@ -105,10 +105,17 @@ push reales se implementaran ahi (FCM + Cloud Function al cambiar estado).
 
 ### MVP v1: COMPLETO (20/20 funciones, notificaciones via in-app real-time)
 
-### Fuera del MVP v1 (NO implementar todavia)
-- V2: historial, reprogramacion, perfil avanzado, agenda semanal/mensual,
-  estadisticas, reportes, recordatorios automaticos, notificaciones push (FCM)
-- V3: sistema de puntos, recompensas, promociones, multiples sucursales, pagos digitales
+### MVP v2: COMPLETO (4/4 funciones)
+1. Historial de Clientes (pestaña historial, filtro por mes y resumen de consumo) [HECHO]
+2. Sistema de Puntos / Fidelización (otorgamiento automático, tarjeta dorada, catálogo y movimientos) [HECHO]
+3. Reportes Avanzados (ingresos por día con BarChart y servicios demandados con PieChart) [HECHO]
+4. Estadísticas de Atención de Barberos (efectividad %, ingresos por barbero) [HECHO]
+
+### MVP v3: COMPLETO (4/4 módulos)
+1. Múltiples Sucursales (CRUD de sedes por Admin, selección por Cliente al reservar) [HECHO]
+2. Promociones y Cupones de Descuento (CRUD de cupones, validación y aplicación de descuentos en la reserva) [HECHO]
+3. Motor de Inteligencia de Negocio & AI (Recomendaciones predictivas y Smart Insights basados en Firestore) [HECHO]
+4. Integración de Descuentos Dinámicos en la Reserva [HECHO]
 
 ## Notas
 - El proyecto se desplegara en Google Play Store (produccion real, no solo academico)

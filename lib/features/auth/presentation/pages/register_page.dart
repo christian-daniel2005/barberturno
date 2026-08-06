@@ -69,7 +69,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   IconButton(
                     onPressed: () => context.go('/login'),
-                    icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
+                    icon:
+                        const Icon(Icons.arrow_back_ios, color: Colors.white70),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -95,10 +96,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: const InputDecoration(
                       labelText: 'Nombre completo',
                       labelStyle: TextStyle(color: Colors.white60),
-                      prefixIcon: Icon(Icons.person_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: Icon(Icons.person_outlined,
+                          color: AppTheme.primaryColor),
                     ),
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Ingresa tu nombre';
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Ingresa tu nombre';
+                      }
                       if (v.trim().length < 3) return 'Mínimo 3 caracteres';
                       return null;
                     },
@@ -111,11 +115,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: const InputDecoration(
                       labelText: 'Correo electrónico',
                       labelStyle: TextStyle(color: Colors.white60),
-                      prefixIcon: Icon(Icons.email_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: Icon(Icons.email_outlined,
+                          color: AppTheme.primaryColor),
                     ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Ingresa tu correo';
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                          .hasMatch(v)) {
                         return 'Correo no válido';
                       }
                       return null;
@@ -129,7 +135,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: const InputDecoration(
                       labelText: 'Teléfono',
                       labelStyle: TextStyle(color: Colors.white60),
-                      prefixIcon: Icon(Icons.phone_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: Icon(Icons.phone_outlined,
+                          color: AppTheme.primaryColor),
                     ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Ingresa tu teléfono';
@@ -145,17 +152,23 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: InputDecoration(
                       labelText: 'Contraseña',
                       labelStyle: const TextStyle(color: Colors.white60),
-                      prefixIcon: const Icon(Icons.lock_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: const Icon(Icons.lock_outlined,
+                          color: AppTheme.primaryColor),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: Colors.white54,
                         ),
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                        onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword),
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Ingresa una contraseña';
+                      if (v == null || v.isEmpty) {
+                        return 'Ingresa una contraseña';
+                      }
                       if (v.length < 6) return 'Mínimo 6 caracteres';
                       return null;
                     },
@@ -168,18 +181,26 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: InputDecoration(
                       labelText: 'Confirmar contraseña',
                       labelStyle: const TextStyle(color: Colors.white60),
-                      prefixIcon: const Icon(Icons.lock_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: const Icon(Icons.lock_outlined,
+                          color: AppTheme.primaryColor),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureConfirm ? Icons.visibility_off : Icons.visibility,
+                          _obscureConfirm
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: Colors.white54,
                         ),
-                        onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                        onPressed: () =>
+                            setState(() => _obscureConfirm = !_obscureConfirm),
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Confirma tu contraseña';
-                      if (v != _passwordController.text) return 'Las contraseñas no coinciden';
+                      if (v == null || v.isEmpty) {
+                        return 'Confirma tu contraseña';
+                      }
+                      if (v != _passwordController.text) {
+                        return 'Las contraseñas no coinciden';
+                      }
                       return null;
                     },
                   ),
@@ -201,7 +222,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                 )
                               : const Text(
                                   'Crear cuenta',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                         ),
                       );
@@ -213,7 +236,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     children: [
                       Text(
                         '¿Ya tienes cuenta? ',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6)),
                       ),
                       GestureDetector(
                         onTap: () => context.go('/login'),

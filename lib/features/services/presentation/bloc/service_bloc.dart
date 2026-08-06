@@ -22,12 +22,11 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
   void _onLoad(LoadServices event, Emitter<ServiceState> emit) {
     emit(ServiceLoading());
     _subscription?.cancel();
-    _subscription = _repository
-        .watchServices(onlyActive: event.onlyActive)
-        .listen(
-          (services) => add(ServicesUpdated(services)),
-          onError: (e) => add(ServicesFailed('Error al cargar servicios')),
-        );
+    _subscription =
+        _repository.watchServices(onlyActive: event.onlyActive).listen(
+              (services) => add(ServicesUpdated(services)),
+              onError: (e) => add(ServicesFailed('Error al cargar servicios')),
+            );
   }
 
   void _onUpdated(ServicesUpdated event, Emitter<ServiceState> emit) {
@@ -38,7 +37,8 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
     emit(ServiceError(event.message));
   }
 
-  Future<void> _onCreate(CreateService event, Emitter<ServiceState> emit) async {
+  Future<void> _onCreate(
+      CreateService event, Emitter<ServiceState> emit) async {
     try {
       await _repository.createService(event.service);
     } catch (_) {
@@ -46,7 +46,8 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
     }
   }
 
-  Future<void> _onUpdate(UpdateService event, Emitter<ServiceState> emit) async {
+  Future<void> _onUpdate(
+      UpdateService event, Emitter<ServiceState> emit) async {
     try {
       await _repository.updateService(event.service);
     } catch (_) {
@@ -54,7 +55,8 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
     }
   }
 
-  Future<void> _onDelete(DeleteService event, Emitter<ServiceState> emit) async {
+  Future<void> _onDelete(
+      DeleteService event, Emitter<ServiceState> emit) async {
     try {
       await _repository.deleteService(event.id);
     } catch (_) {

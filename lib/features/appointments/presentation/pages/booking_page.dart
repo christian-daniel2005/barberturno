@@ -14,6 +14,10 @@ import '../../../services/data/models/service_model.dart';
 import '../../../services/data/repositories/service_repository.dart';
 import '../../data/models/appointment_model.dart';
 import '../../data/repositories/appointment_repository.dart';
+import '../../../admin/data/models/branch_model.dart';
+import '../../../admin/data/repositories/branch_repository.dart';
+import '../../../admin/data/models/promotion_model.dart';
+import '../../../admin/data/repositories/promotion_repository.dart';
 
 class BookingPage extends StatefulWidget {
   const BookingPage({super.key});
@@ -27,11 +31,18 @@ class _BookingPageState extends State<BookingPage> {
   final _barberRepo = getIt<BarberRepository>();
   final _scheduleRepo = getIt<ScheduleRepository>();
   final _appointmentRepo = getIt<AppointmentRepository>();
+  final _branchRepo = getIt<BranchRepository>();
+  final _promoRepo = getIt<PromotionRepository>();
 
+  BranchModel? _branch;
   ServiceModel? _service;
   BarberModel? _barber;
   DateTime? _date;
   DateTime? _slot;
+
+  PromotionModel? _appliedPromo;
+  final _couponController = TextEditingController();
+  String? _couponError;
 
   List<DateTime> _slots = [];
   bool _loadingSlots = false;
@@ -44,7 +55,7 @@ class _BookingPageState extends State<BookingPage> {
       _slot = null;
     });
     final hours = await _scheduleRepo.getBusinessHours();
-    final busy = await _appointmentRepo.getBusyStarts(
+    final busy = await _appointmentRepo.getBusySlots(
       barberId: _barber!.id,
       day: _date!,
     );
@@ -52,12 +63,17 @@ class _BookingPageState extends State<BookingPage> {
       barberId: _barber!.id,
       day: _date!,
     );
-    final busyAll = [...busy, ...blocks.map((e) => e.value)];
+    // Los bloqueos del barbero ocupan la duración de un slot de la barbería.
+    final busyAll = [
+      ...busy,
+      ...blocks
+          .map((e) => (start: e.value, durationMinutes: hours.slotMinutes)),
+    ];
     final slots = AvailabilityEngine.availableSlots(
       date: _date!,
       hours: hours,
       serviceDuration: _service!.durationMinutes,
-      busyStarts: busyAll,
+      busy: busyAll,
     );
     if (!mounted) return;
     setState(() {
@@ -72,6 +88,12 @@ class _BookingPageState extends State<BookingPage> {
     if (_service == null || _barber == null || _slot == null) return;
 
     setState(() => _booking = true);
+    final originalPrice = _service!.price;
+    final discount = _appliedPromo != null
+        ? (originalPrice * (_appliedPromo!.discountPercentage / 100))
+        : 0.0;
+    final finalPrice = originalPrice - discount;
+
     final user = authState.user;
     final appointment = AppointmentModel(
       id: '',
@@ -81,7 +103,7 @@ class _BookingPageState extends State<BookingPage> {
       barberName: _barber!.name,
       serviceId: _service!.id,
       serviceName: _service!.name,
-      servicePrice: _service!.price,
+      servicePrice: finalPrice,
       dateTime: _slot!,
       durationMinutes: _service!.durationMinutes,
       status: AppConstants.appointmentPending,
@@ -122,24 +144,30 @@ class _BookingPageState extends State<BookingPage> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          _stepTitle('1', 'Elige un servicio'),
+          _stepTitle('1', 'Elige tu sucursal (sede)'),
           const SizedBox(height: 12),
-          _serviceSelector(),
+          _branchSelector(),
           const SizedBox(height: 28),
+          if (_branch != null) ...[
+            _stepTitle('2', 'Elige un servicio'),
+            const SizedBox(height: 12),
+            _serviceSelector(),
+            const SizedBox(height: 28),
+          ],
           if (_service != null) ...[
-            _stepTitle('2', 'Elige tu barbero'),
+            _stepTitle('3', 'Elige tu barbero'),
             const SizedBox(height: 12),
             _barberSelector(),
             const SizedBox(height: 28),
           ],
           if (_barber != null) ...[
-            _stepTitle('3', 'Elige el día'),
+            _stepTitle('4', 'Elige el día'),
             const SizedBox(height: 12),
             _dateSelector(),
             const SizedBox(height: 28),
           ],
           if (_date != null) ...[
-            _stepTitle('4', 'Elige la hora'),
+            _stepTitle('5', 'Elige la hora'),
             const SizedBox(height: 12),
             _slotSelector(),
             const SizedBox(height: 28),
@@ -261,9 +289,8 @@ class _BookingPageState extends State<BookingPage> {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, i) {
           final d = days[i];
-          final selected = _date != null &&
-              _date!.day == d.day &&
-              _date!.month == d.month;
+          final selected =
+              _date != null && _date!.day == d.day && _date!.month == d.month;
           return GestureDetector(
             onTap: () {
               setState(() => _date = d);
@@ -338,10 +365,48 @@ class _BookingPageState extends State<BookingPage> {
     );
   }
 
+  Widget _branchSelector() {
+    return StreamBuilder<List<BranchModel>>(
+      stream: _branchRepo.watchActiveBranches(),
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final branches = snap.data!;
+        if (branches.isEmpty) {
+          return _emptyHint('Sede Central Principal');
+        }
+        return Column(
+          children: branches.map((b) {
+            final selected = _branch?.id == b.id;
+            return _selectableTile(
+              selected: selected,
+              title: b.name,
+              subtitle: b.address,
+              icon: Icons.store,
+              onTap: () {
+                setState(() {
+                  _branch = b;
+                });
+              },
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
   Widget _confirmCard() {
     final d = _slot!;
     final dateLabel =
         '${d.day}/${d.month}/${d.year} a las ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+    final originalPrice = _service!.price;
+    final discount = _appliedPromo != null
+        ? (originalPrice * (_appliedPromo!.discountPercentage / 100))
+        : 0.0;
+    final finalPrice = originalPrice - discount;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -361,8 +426,75 @@ class _BookingPageState extends State<BookingPage> {
           _summaryRow(Icons.content_cut, _service!.name),
           _summaryRow(Icons.person, _barber!.name),
           _summaryRow(Icons.calendar_today, dateLabel),
-          _summaryRow(Icons.payments,
-              'S/ ${_service!.price.toStringAsFixed(2)}'),
+          if (_branch != null) _summaryRow(Icons.store, _branch!.name),
+          _summaryRow(
+              Icons.payments, 'Precio original: S/ ${originalPrice.toStringAsFixed(2)}'),
+          if (_appliedPromo != null)
+            _summaryRow(
+                Icons.local_offer, 'Descuento (${_appliedPromo!.code}): -S/ ${discount.toStringAsFixed(2)}'),
+          const Divider(color: Colors.white24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Total a Pagar:',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+              Text('S/ ${finalPrice.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                      color: AppTheme.successColor,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _couponController,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'Código de Cupón (ej. CORTE20)',
+                    errorText: _couponError,
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                ),
+                onPressed: () async {
+                  final code = _couponController.text;
+                  if (code.isEmpty) return;
+                  final promo = await _promoRepo.validateCoupon(code);
+                  if (promo != null) {
+                    setState(() {
+                      _appliedPromo = promo;
+                      _couponError = null;
+                    });
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('¡Cupón ${promo.code} aplicado! Descuento del ${promo.discountPercentage.toInt()}%'),
+                          backgroundColor: AppTheme.successColor,
+                        ),
+                      );
+                    }
+                  } else {
+                    setState(() {
+                      _appliedPromo = null;
+                      _couponError = 'Cupón inválido o expirado';
+                    });
+                  }
+                },
+                child: const Text('Aplicar', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
@@ -376,8 +508,8 @@ class _BookingPageState extends State<BookingPage> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : const Text('Confirmar reserva',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -418,9 +550,8 @@ class _BookingPageState extends State<BookingPage> {
             color: AppTheme.surfaceColor,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-                color: selected
-                    ? AppTheme.primaryColor
-                    : const Color(0xFF3D3D3D),
+                color:
+                    selected ? AppTheme.primaryColor : const Color(0xFF3D3D3D),
                 width: selected ? 2 : 1),
           ),
           child: Row(

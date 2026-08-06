@@ -224,17 +224,22 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
 
   Future<void> _openBlockSheet(String barberId) async {
     final hours = await _scheduleRepo.getBusinessHours();
-    final busy = await _appointmentRepo.getBusyStarts(
-        barberId: barberId, day: _date);
+    final busy =
+        await _appointmentRepo.getBusySlots(barberId: barberId, day: _date);
     final blocks =
         await _scheduleRepo.getBlocksForDay(barberId: barberId, day: _date);
     final blockedTimes = blocks.map((e) => e.value).toList();
+    final busyAll = [
+      ...busy,
+      ...blocks
+          .map((e) => (start: e.value, durationMinutes: hours.slotMinutes)),
+    ];
 
     final free = AvailabilityEngine.availableSlots(
       date: _date,
       hours: hours,
       serviceDuration: hours.slotMinutes,
-      busyStarts: [...busy, ...blockedTimes],
+      busy: busyAll,
     );
 
     if (!mounted) return;

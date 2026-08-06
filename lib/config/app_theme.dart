@@ -5,11 +5,11 @@ class AppTheme {
   AppTheme._();
 
   // Colores principales de BarberTurno - Paleta Cobre/Bronce Premium
-  static const Color primaryColor = Color(0xFFB8860B);      // Cobre/Bronce principal
-  static const Color secondaryColor = Color(0xFFE8D4B8);    // Crema secundario
-  static const Color accentColor = Color(0xFF1A1A1A);       // Negro base
-  static const Color backgroundColor = Color(0xFF1A1A1A);   // Negro profundo
-  static const Color surfaceColor = Color(0xFF2D2D2D);      // Gris oscuro
+  static const Color primaryColor = Color(0xFFB8860B); // Cobre/Bronce principal
+  static const Color secondaryColor = Color(0xFFE8D4B8); // Crema secundario
+  static const Color accentColor = Color(0xFF1A1A1A); // Negro base
+  static const Color backgroundColor = Color(0xFF1A1A1A); // Negro profundo
+  static const Color surfaceColor = Color(0xFF2D2D2D); // Gris oscuro
   static const Color errorColor = Color(0xFFF44336);
   static const Color successColor = Color(0xFF4CAF50);
   static const Color warningColor = Color(0xFFFFC107);
@@ -60,7 +60,8 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: primaryColor, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
       cardTheme: CardThemeData(
         elevation: 2,

@@ -9,7 +9,11 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../data/models/appointment_model.dart';
 import '../../data/repositories/appointment_repository.dart';
+import '../widgets/appointment_history_tab.dart';
 
+/// Pantalla "Mis Citas" con dos pestañas:
+/// - Próximas: citas pendientes y confirmadas (V1)
+/// - Historial: citas completadas, canceladas, rechazadas (V2)
 class MyAppointmentsPage extends StatelessWidget {
   const MyAppointmentsPage({super.key});
 
@@ -18,55 +22,93 @@ class MyAppointmentsPage extends StatelessWidget {
     final repo = getIt<AppointmentRepository>();
     final authState = context.read<AuthBloc>().state;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mis citas'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/home'),
+    if (authState is! AuthAuthenticated) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Mis citas'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.go('/home'),
+          ),
+          bottom: TabBar(
+            indicatorColor: AppTheme.primaryColor,
+            labelColor: AppTheme.primaryColor,
+            unselectedLabelColor: Colors.white54,
+            tabs: const [
+              Tab(icon: Icon(Icons.event), text: 'Próximas'),
+              Tab(icon: Icon(Icons.history), text: 'Historial'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            // ── Pestaña 1: Citas Próximas ──
+            _UpcomingTab(
+                clientId: authState.user.uid, repo: repo),
+            // ── Pestaña 2: Historial (V2) ──
+            AppointmentHistoryTab(
+                clientId: authState.user.uid, repo: repo),
+          ],
         ),
       ),
-      body: authState is! AuthAuthenticated
-          ? const Center(child: CircularProgressIndicator())
-          : StreamBuilder<List<AppointmentModel>>(
-              stream: repo.watchClientAppointments(authState.user.uid),
-              builder: (context, snap) {
-                if (!snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final appointments = snap.data!;
-                if (appointments.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.event_busy,
-                            size: 64,
-                            color: Colors.white.withValues(alpha: 0.2)),
-                        const SizedBox(height: 16),
-                        Text('Aún no tienes citas',
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.5))),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () => context.go('/booking'),
-                          child: const Text('Reservar ahora'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: appointments.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) {
-                    final a = appointments[i];
-                    return _AppointmentCard(appointment: a, repo: repo);
-                  },
-                );
-              },
+    );
+  }
+}
+
+/// Pestaña de citas próximas (pendientes y confirmadas).
+class _UpcomingTab extends StatelessWidget {
+  final String clientId;
+  final AppointmentRepository repo;
+
+  const _UpcomingTab({required this.clientId, required this.repo});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<AppointmentModel>>(
+      stream: repo.watchClientUpcoming(clientId),
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final appointments = snap.data!;
+        if (appointments.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.event_busy,
+                    size: 64,
+                    color: Colors.white.withValues(alpha: 0.2)),
+                const SizedBox(height: 16),
+                Text('No tienes citas próximas',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5))),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => context.go('/booking'),
+                  child: const Text('Reservar ahora'),
+                ),
+              ],
             ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: appointments.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, i) {
+            final a = appointments[i];
+            return _AppointmentCard(appointment: a, repo: repo);
+          },
+        );
+      },
     );
   }
 }
@@ -111,14 +153,16 @@ class _AppointmentCard extends StatelessWidget {
           const SizedBox(height: 10),
           _row(Icons.person, appointment.barberName),
           _row(Icons.calendar_today, dateLabel),
-          _row(Icons.payments, 'S/ ${appointment.servicePrice.toStringAsFixed(2)}'),
+          _row(Icons.payments,
+              'S/ ${appointment.servicePrice.toStringAsFixed(2)}'),
           if (_canCancel) ...[
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: () => _confirmCancel(context),
-                icon: const Icon(Icons.close, size: 18, color: AppTheme.errorColor),
+                icon: const Icon(Icons.close,
+                    size: 18, color: AppTheme.errorColor),
                 label: const Text('Cancelar cita',
                     style: TextStyle(color: AppTheme.errorColor)),
               ),
@@ -136,7 +180,8 @@ class _AppointmentCard extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: Colors.white38),
           const SizedBox(width: 8),
-          Text(text, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          Text(text,
+              style: const TextStyle(color: Colors.white70, fontSize: 13)),
         ],
       ),
     );
@@ -147,7 +192,8 @@ class _AppointmentCard extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppTheme.surfaceColor,
-        title: const Text('Cancelar cita', style: TextStyle(color: Colors.white)),
+        title:
+            const Text('Cancelar cita', style: TextStyle(color: Colors.white)),
         content: const Text('¿Seguro que deseas cancelar esta cita?',
             style: TextStyle(color: Colors.white70)),
         actions: [

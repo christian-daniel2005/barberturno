@@ -56,7 +56,8 @@ class ServicesPage extends StatelessWidget {
                           width: 50,
                           height: 50,
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                            color:
+                                AppTheme.primaryColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(Icons.content_cut,
@@ -113,8 +114,7 @@ class ServicesPage extends StatelessWidget {
           onPressed: () => context.go('/booking'),
           backgroundColor: AppTheme.primaryColor,
           icon: const Icon(Icons.calendar_today, color: Colors.white),
-          label: const Text('Reservar',
-              style: TextStyle(color: Colors.white)),
+          label: const Text('Reservar', style: TextStyle(color: Colors.white)),
         ),
       ),
     );

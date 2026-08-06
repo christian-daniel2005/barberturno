@@ -47,8 +47,8 @@ class AppointmentStatusUI {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(label(status),
-          style: TextStyle(
-              color: c, fontSize: 12, fontWeight: FontWeight.bold)),
+          style:
+              TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.bold)),
     );
   }
 }

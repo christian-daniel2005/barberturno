@@ -14,6 +14,9 @@ import '../features/barber/data/repositories/barber_repository.dart';
 import '../features/barber/presentation/bloc/barber_bloc.dart';
 import '../features/schedule/data/repositories/schedule_repository.dart';
 import '../features/appointments/data/repositories/appointment_repository.dart';
+import '../features/loyalty/data/repositories/loyalty_repository.dart';
+import '../features/admin/data/repositories/branch_repository.dart';
+import '../features/admin/data/repositories/promotion_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -57,4 +60,12 @@ void configureDependencies() {
 
   // ===== Citas / Reservas =====
   getIt.registerLazySingleton(() => AppointmentRepository(getIt()));
+
+  // ===== Fidelización =====
+  getIt.registerLazySingleton(() => LoyaltyRepository(getIt()));
+
+  // ===== V3: Sucursales & Promociones =====
+  getIt.registerLazySingleton(() => BranchRepository(getIt()));
+  getIt.registerLazySingleton(() => PromotionRepository(getIt()));
 }
+

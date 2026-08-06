@@ -74,6 +74,13 @@ class HomePage extends StatelessWidget {
                     subtitle: 'Ver y cancelar tus reservas',
                     onTap: () => context.go('/my-appointments'),
                   ),
+                  const SizedBox(height: 16),
+                  _HomeCard(
+                    icon: Icons.stars,
+                    title: 'Mis Puntos y Recompensas',
+                    subtitle: 'Acumula puntos y canjea beneficios',
+                    onTap: () => context.go('/loyalty'),
+                  ),
                 ],
               ),
             ),

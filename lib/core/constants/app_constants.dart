@@ -24,8 +24,12 @@ class AppConstants {
   static const String appointmentCompleted = 'completed';
   static const String appointmentCancelled = 'cancelled';
 
+  // Configuración de fidelización
+  static const double pointsPerSol = 1.0; // 1 punto por cada S/ 1.00 invertido
+  static const String rewardsCollection = 'rewards';
+
   // Configuración de horarios
-  static const int defaultOpenHour = 9;   // 9:00 AM
+  static const int defaultOpenHour = 9; // 9:00 AM
   static const int defaultCloseHour = 20; // 8:00 PM
   static const int slotDurationMinutes = 30;
 }

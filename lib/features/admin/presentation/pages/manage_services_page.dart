@@ -42,7 +42,8 @@ class _ManageServicesView extends StatelessWidget {
             if (state.services.isEmpty) {
               return Center(
                 child: Text('No hay servicios. Crea el primero con el botón +',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
+                    style:
+                        TextStyle(color: Colors.white.withValues(alpha: 0.5))),
               );
             }
             return ListView.separated(
@@ -114,7 +115,8 @@ class _ManageServicesView extends StatelessWidget {
                         onPressed: () => _openForm(context, service: s),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, color: AppTheme.errorColor),
+                        icon: const Icon(Icons.delete,
+                            color: AppTheme.errorColor),
                         onPressed: () => _confirmDelete(context, s),
                       ),
                     ],
@@ -142,7 +144,8 @@ class _ManageServicesView extends StatelessWidget {
         backgroundColor: AppTheme.surfaceColor,
         title: const Text('Eliminar servicio',
             style: TextStyle(color: Colors.white)),
-        content: Text('¿Eliminar "${s.name}"? Esta acción no se puede deshacer.',
+        content: Text(
+            '¿Eliminar "${s.name}"? Esta acción no se puede deshacer.',
             style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
@@ -258,7 +261,8 @@ class _ServiceFormState extends State<_ServiceForm> {
               controller: _name,
               style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
-                  labelText: 'Nombre', labelStyle: TextStyle(color: Colors.white60)),
+                  labelText: 'Nombre',
+                  labelStyle: TextStyle(color: Colors.white60)),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Ingresa el nombre' : null,
             ),

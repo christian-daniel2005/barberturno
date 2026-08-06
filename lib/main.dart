@@ -19,15 +19,15 @@ import 'features/auth/presentation/bloc/auth_event.dart';
 void main() async {
   // Asegura que los bindings del framework de Flutter estén listos antes de ejecutar código asíncrono.
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Inicialización de Firebase con las configuraciones auto-generadas específicas de cada plataforma (Android/iOS/Web).
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  
+
   // Inicializa GetIt para registrar todas las dependencias e implementaciones (Clean Architecture).
   configureDependencies();
-  
+
   runApp(const BarberTurnoApp());
 }
 
@@ -40,16 +40,19 @@ class BarberTurnoApp extends StatelessWidget {
     // Esto es crucial porque la sesión (Logueado, No Logueado, Rol del usuario)
     // define el flujo de navegación completo mediante go_router.
     return BlocProvider(
-      create: (_) => getIt<AuthBloc>()..add(AuthCheckRequested()), // Al iniciar, verifica inmediatamente si el usuario ya está autenticado.
+      create: (_) => getIt<AuthBloc>()
+        ..add(
+            AuthCheckRequested()), // Al iniciar, verifica inmediatamente si el usuario ya está autenticado.
       child: MaterialApp.router(
         title: 'BarberTurno',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.light, // Configurado en modo claro por defecto para el MVP v1.
-        routerConfig: AppRouter.router, // Vinculación con GoRouter para el manejo de rutas reactivo.
+        themeMode: ThemeMode
+            .light, // Configurado en modo claro por defecto para el MVP v1.
+        routerConfig: AppRouter
+            .router, // Vinculación con GoRouter para el manejo de rutas reactivo.
       ),
     );
   }
 }
-

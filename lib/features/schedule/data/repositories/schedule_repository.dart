@@ -55,8 +55,7 @@ class ScheduleRepository {
     final end = start.add(const Duration(days: 1));
     // Consulta solo por barberId; el tipo y el rango del día se filtran
     // en el cliente para no requerir índice compuesto.
-    final snap =
-        await _schedules.where('barberId', isEqualTo: barberId).get();
+    final snap = await _schedules.where('barberId', isEqualTo: barberId).get();
     return snap.docs
         .map((d) {
           final data = d.data() as Map<String, dynamic>;
@@ -69,7 +68,8 @@ class ScheduleRepository {
           final dt = ts.toDate();
           return !dt.isBefore(start) && dt.isBefore(end);
         })
-        .map((e) => MapEntry(e.key, (e.value['dateTime'] as Timestamp).toDate()))
+        .map(
+            (e) => MapEntry(e.key, (e.value['dateTime'] as Timestamp).toDate()))
         .toList();
   }
 }

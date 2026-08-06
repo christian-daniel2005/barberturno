@@ -114,11 +114,13 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: const InputDecoration(
                       labelText: 'Correo electrónico',
                       labelStyle: TextStyle(color: Colors.white60),
-                      prefixIcon: Icon(Icons.email_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: Icon(Icons.email_outlined,
+                          color: AppTheme.primaryColor),
                     ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Ingresa tu correo';
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                          .hasMatch(v)) {
                         return 'Correo no válido';
                       }
                       return null;
@@ -132,17 +134,23 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: InputDecoration(
                       labelText: 'Contraseña',
                       labelStyle: const TextStyle(color: Colors.white60),
-                      prefixIcon: const Icon(Icons.lock_outlined, color: AppTheme.primaryColor),
+                      prefixIcon: const Icon(Icons.lock_outlined,
+                          color: AppTheme.primaryColor),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: Colors.white54,
                         ),
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                        onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword),
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Ingresa tu contraseña';
+                      if (v == null || v.isEmpty) {
+                        return 'Ingresa tu contraseña';
+                      }
                       if (v.length < 6) return 'Mínimo 6 caracteres';
                       return null;
                     },
@@ -165,7 +173,9 @@ class _LoginPageState extends State<LoginPage> {
                                 )
                               : const Text(
                                   'Ingresar',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                         ),
                       );
@@ -177,7 +187,8 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Text(
                         '¿No tienes cuenta? ',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6)),
                       ),
                       GestureDetector(
                         onTap: () => context.go('/register'),

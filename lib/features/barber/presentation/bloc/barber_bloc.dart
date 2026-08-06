@@ -22,10 +22,11 @@ class BarberBloc extends Bloc<BarberEvent, BarberState> {
   void _onLoad(LoadBarbers event, Emitter<BarberState> emit) {
     emit(BarberLoading());
     _subscription?.cancel();
-    _subscription = _repository.watchBarbers(onlyActive: event.onlyActive).listen(
-          (barbers) => add(BarbersUpdated(barbers)),
-          onError: (_) => add(BarbersFailed('Error al cargar barberos')),
-        );
+    _subscription =
+        _repository.watchBarbers(onlyActive: event.onlyActive).listen(
+              (barbers) => add(BarbersUpdated(barbers)),
+              onError: (_) => add(BarbersFailed('Error al cargar barberos')),
+            );
   }
 
   void _onUpdated(BarbersUpdated event, Emitter<BarberState> emit) {
@@ -36,7 +37,8 @@ class BarberBloc extends Bloc<BarberEvent, BarberState> {
     emit(BarberError(event.message));
   }
 
-  Future<void> _onPromote(PromoteBarber event, Emitter<BarberState> emit) async {
+  Future<void> _onPromote(
+      PromoteBarber event, Emitter<BarberState> emit) async {
     try {
       await _repository.promoteUserToBarber(
         email: event.email,

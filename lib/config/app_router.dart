@@ -8,12 +8,18 @@ import '../features/auth/presentation/pages/register_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/appointments/presentation/pages/booking_page.dart';
 import '../features/appointments/presentation/pages/my_appointments_page.dart';
+import '../features/loyalty/presentation/pages/loyalty_page.dart';
 import '../features/barber/presentation/pages/barber_agenda_page.dart';
 import '../features/admin/presentation/pages/admin_dashboard_page.dart';
 import '../features/admin/presentation/pages/manage_services_page.dart';
 import '../features/admin/presentation/pages/manage_barbers_page.dart';
 import '../features/admin/presentation/pages/manage_schedule_page.dart';
 import '../features/admin/presentation/pages/admin_appointments_page.dart';
+import '../features/admin/presentation/pages/admin_reports_page.dart';
+import '../features/admin/presentation/pages/barber_stats_page.dart';
+import '../features/admin/presentation/pages/manage_branches_page.dart';
+import '../features/admin/presentation/pages/manage_promotions_page.dart';
+import '../features/admin/presentation/pages/business_intelligence_page.dart';
 import '../features/services/presentation/pages/services_page.dart';
 
 /// =========================================================================
@@ -21,7 +27,7 @@ import '../features/services/presentation/pages/services_page.dart';
 /// =========================================================================
 /// Este archivo actúa como el guardián y controlador de la navegación.
 /// Implementa GoRouter combinándolo con el patrón BLoC para lograr:
-/// 1. Autenticación reactiva: Si el estado del usuario cambia (Login/Logout), 
+/// 1. Autenticación reactiva: Si el estado del usuario cambia (Login/Logout),
 ///    la app se redirige de forma automática.
 /// 2. Seguridad basada en roles: Evita que los clientes entren a paneles de admin
 ///    y viceversa.
@@ -45,11 +51,11 @@ class AppRouter {
 
   static final router = GoRouter(
     initialLocation: '/login',
-    
+
     // El "refreshListenable" re-evalúa el flujo de redirección 'redirect'
     // CADA VEZ que el AuthBloc emite un nuevo estado (ej. cuando se loguea o desloguea).
     refreshListenable: GoRouterRefreshStream(getIt<AuthBloc>().stream),
-    
+
     redirect: (context, state) {
       final authState = getIt<AuthBloc>().state;
       final isAuthRoute = _authRoutes.contains(state.matchedLocation);
@@ -68,7 +74,7 @@ class AppRouter {
       if (isAuthRoute) {
         return homeForRole(authState.user.role);
       }
-      
+
       // Permitir la navegación normal a la ruta solicitada.
       return null;
     },
@@ -88,13 +94,15 @@ class AppRouter {
       GoRoute(
           path: '/my-appointments',
           builder: (_, __) => const MyAppointmentsPage()),
+      GoRoute(
+          path: '/loyalty',
+          builder: (_, __) => const LoyaltyPage()),
 
       // ----------------------------------------------------
       // RUTAS DE BARBEROS (Protegidas)
       // ----------------------------------------------------
       GoRoute(
-          path: '/barber/agenda',
-          builder: (_, __) => const BarberAgendaPage()),
+          path: '/barber/agenda', builder: (_, __) => const BarberAgendaPage()),
 
       // ----------------------------------------------------
       // RUTAS DE ADMINISTRACIÓN (Protegidas)
@@ -112,7 +120,21 @@ class AppRouter {
       GoRoute(
           path: '/admin/appointments',
           builder: (_, __) => const AdminAppointmentsPage()),
+      GoRoute(
+          path: '/admin/reports',
+          builder: (_, __) => const AdminReportsPage()),
+      GoRoute(
+          path: '/admin/barber-stats',
+          builder: (_, __) => const BarberStatsPage()),
+      GoRoute(
+          path: '/admin/branches',
+          builder: (_, __) => const ManageBranchesPage()),
+      GoRoute(
+          path: '/admin/promotions',
+          builder: (_, __) => const ManagePromotionsPage()),
+      GoRoute(
+          path: '/admin/bi',
+          builder: (_, __) => const BusinessIntelligencePage()),
     ],
   );
 }
-

@@ -42,8 +42,8 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Stream<UserEntity?> get authStateChanges {
     return _datasource.authStateChanges().map(
-      (model) => model != null ? _toEntity(model) : null,
-    );
+          (model) => model != null ? _toEntity(model) : null,
+        );
   }
 
   UserEntity _toEntity(UserModel model) {

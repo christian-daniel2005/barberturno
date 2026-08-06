@@ -42,6 +42,11 @@ service cloud.firestore {
 
       // Solo admins eliminan usuarios.
       allow delete: if isAdmin();
+
+      // Subcolección de puntos de fidelización
+      match /points_log/{logId} {
+        allow read, write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      }
     }
 
     // ===== SERVICIOS =====
@@ -49,6 +54,24 @@ service cloud.firestore {
       // Todos los autenticados pueden ver servicios
       allow read: if isAuthenticated();
       // Solo admins pueden crear/editar/eliminar servicios
+      allow write: if isAdmin();
+    }
+
+    // Colección de recompensas
+    match /rewards/{rewardId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ===== V3: SUCURSALES =====
+    match /branches/{branchId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ===== V3: PROMOCIONES Y CUPONES =====
+    match /promotions/{promoId} {
+      allow read: if isAuthenticated();
       allow write: if isAdmin();
     }
 
@@ -62,7 +85,7 @@ service cloud.firestore {
 
     // ===== CITAS =====
     match /appointments/{appointmentId} {
-      // Lectura restringida: clientes solo ven sus citas, barberos ven sus citas, admins ven todo.
+      // Lectura restringida: privacidad absoluta de las citas.
       allow read: if isAdmin() || (isAuthenticated() && (
         resource.data.clientId == request.auth.uid ||
         resource.data.barberId == request.auth.uid
@@ -83,6 +106,13 @@ service cloud.firestore {
     match /schedules/{scheduleId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin() || isBarber();
+    }
+
+    // ===== SLOTS OCUPADOS (ANÓNIMOS) =====
+    match /busy_slots/{slotId} {
+      allow read: if isAuthenticated();
+      // Solo autenticados pueden registrar ocupación de slots
+      allow write: if isAuthenticated();
     }
   }
 }

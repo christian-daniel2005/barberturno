@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md"],
+  "mcp": {
+    "dart": {
+      "type": "local",
+      "command": ["C:\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe", "mcp-server"],
+      "enabled": true
+    },
+    "firebase": {
+      "type": "local",
+      "command": [
+        "C:\\Users\\CRISTIAN\\AppData\\Roaming\\npm\\firebase.cmd",
+        "mcp",
+        "--dir",
+        "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno",
+        "--only",
+        "auth,firestore"
+      ],
+      "enabled": true
+    }
+  }
+}

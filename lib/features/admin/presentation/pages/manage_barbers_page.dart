@@ -67,7 +67,8 @@ class _ManageBarbersView extends StatelessWidget {
                   child: Text(
                     'No hay barberos.\nAgrega uno con el botón + (debe estar registrado primero).',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                    style:
+                        TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                   ),
                 ),
               );
@@ -109,10 +110,7 @@ class _ManageBarbersView extends StatelessWidget {
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white)),
                             const SizedBox(height: 2),
-                            Text(
-                                b.specialty.isEmpty
-                                    ? 'Barbero'
-                                    : b.specialty,
+                            Text(b.specialty.isEmpty ? 'Barbero' : b.specialty,
                                 style: const TextStyle(
                                     fontSize: 13,
                                     color: AppTheme.primaryColor)),
@@ -127,7 +125,8 @@ class _ManageBarbersView extends StatelessWidget {
                             .add(ToggleBarberActive(b.id, v)),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, color: AppTheme.errorColor),
+                        icon: const Icon(Icons.delete,
+                            color: AppTheme.errorColor),
                         onPressed: () => _confirmRemove(context, b),
                       ),
                     ],
@@ -224,8 +223,9 @@ class _ManageBarbersView extends StatelessWidget {
                 decoration: const InputDecoration(
                     labelText: 'Correo del usuario',
                     labelStyle: TextStyle(color: Colors.white60)),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Ingresa el correo' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Ingresa el correo'
+                    : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -248,8 +248,8 @@ class _ManageBarbersView extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   child: const Text('Agregar barbero',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
