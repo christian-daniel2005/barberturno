@@ -14,7 +14,7 @@ class ManageBranchesPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gestión de Sucursales'),
+        title: const Text('Sucursales (Pampas - Tayacaja)'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/admin'),
@@ -23,7 +23,7 @@ class ManageBranchesPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppTheme.primaryColor,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Nueva Sucursal', style: TextStyle(color: Colors.white)),
+        label: const Text('Nueva Sede en Pampas', style: TextStyle(color: Colors.white)),
         onPressed: () => _showBranchDialog(context, repo),
       ),
       body: StreamBuilder<List<BranchModel>>(
@@ -34,15 +34,6 @@ class ManageBranchesPage extends StatelessWidget {
           }
 
           final branches = snapshot.data!;
-          if (branches.isEmpty) {
-            return Center(
-              child: Text(
-                'No hay sucursales registradas',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-              ),
-            );
-          }
-
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: branches.length,
@@ -75,7 +66,7 @@ class ManageBranchesPage extends StatelessWidget {
                           Text(
                             branch.name,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
@@ -88,6 +79,16 @@ class ManageBranchesPage extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.6),
                             ),
                           ),
+                          if (branch.phone.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Teléf: ${branch.phone}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.primaryColor,
+                              ),
+                            ),
+                          ]
                         ],
                       ),
                     ),
@@ -115,26 +116,32 @@ class ManageBranchesPage extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.surfaceColor,
-        title: const Text('Agregar Sucursal', style: TextStyle(color: Colors.white)),
+        title: const Text('Agregar Sede en Pampas', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Nombre de la Sede'),
+              decoration: const InputDecoration(
+                labelText: 'Nombre de la Sede (ej. Sede Barrio Yanamachay)',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: addressCtrl,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Dirección'),
+              decoration: const InputDecoration(
+                labelText: 'Dirección en Pampas',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: phoneCtrl,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Teléfono de contacto'),
+              decoration: const InputDecoration(
+                labelText: 'Teléfono de contacto',
+              ),
             ),
           ],
         ),

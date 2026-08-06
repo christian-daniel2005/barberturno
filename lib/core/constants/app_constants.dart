@@ -3,7 +3,7 @@ class AppConstants {
 
   // Nombre de la app
   static const String appName = 'BarberTurno';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '3.0.0';
 
   // Colecciones de Firestore
   static const String usersCollection = 'users';
