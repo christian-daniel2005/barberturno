@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../config/app_theme.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../injection/injection.dart';
 import '../../../services/data/models/service_model.dart';
 import '../../../services/presentation/bloc/service_bloc.dart';
@@ -195,6 +196,7 @@ class _ServiceFormState extends State<_ServiceForm> {
   late final TextEditingController _desc;
   late final TextEditingController _price;
   late final TextEditingController _duration;
+  late String _category;
 
   bool get _isEdit => widget.service != null;
 
@@ -207,6 +209,7 @@ class _ServiceFormState extends State<_ServiceForm> {
         TextEditingController(text: widget.service?.price.toString() ?? '');
     _duration = TextEditingController(
         text: widget.service?.durationMinutes.toString() ?? '30');
+    _category = widget.service?.category ?? '';
   }
 
   @override
@@ -224,6 +227,7 @@ class _ServiceFormState extends State<_ServiceForm> {
       id: widget.service?.id ?? '',
       name: _name.text.trim(),
       description: _desc.text.trim(),
+      category: _category.trim(),
       price: double.parse(_price.text),
       durationMinutes: int.parse(_duration.text),
       isActive: widget.service?.isActive ?? true,
@@ -314,6 +318,31 @@ class _ServiceFormState extends State<_ServiceForm> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 24),
+            Text('Categoría (barberos con esa especialidad podrán tomar el servicio)',
+                style: TextStyle(
+                    fontSize: 13, color: Colors.white.withValues(alpha: 0.6))),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _category,
+              dropdownColor: AppTheme.surfaceColor,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              decoration: InputDecoration(
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: const Color(0xFF3D3D3D)),
+                ),
+              ),
+              items: [
+                const DropdownMenuItem(
+                  value: '',
+                  child: Text('— Todos los barberos —'),
+                ),
+                ...AppConstants.serviceCategories.map((c) =>
+                    DropdownMenuItem(value: c, child: Text(c))),
+              ],
+              onChanged: (v) => setState(() => _category = v ?? ''),
             ),
             const SizedBox(height: 24),
             SizedBox(

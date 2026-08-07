@@ -32,4 +32,14 @@ class AppConstants {
   static const int defaultOpenHour = 9; // 9:00 AM
   static const int defaultCloseHour = 19; // 7:00 PM
   static const int slotDurationMinutes = 30;
+
+  // Categorías de servicio (el admin asigna barberos según su especialidad)
+  static const List<String> serviceCategories = [
+    'Corte',
+    'Barba',
+    'Afeitado',
+    'Tintura',
+    'Peinado',
+    'Otro',
+  ];
 }

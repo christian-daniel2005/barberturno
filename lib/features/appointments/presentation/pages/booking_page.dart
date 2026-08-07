@@ -237,11 +237,12 @@ class _BookingPageState extends State<BookingPage> {
               selected: selected,
               title: s.name,
               subtitle:
-                  'S/ ${s.price.toStringAsFixed(2)}  •  ${s.durationMinutes} min',
+                  '${s.category.isEmpty ? 'S/ ${s.price.toStringAsFixed(2)}' : '${s.category} • S/ ${s.price.toStringAsFixed(2)}'}  •  ${s.durationMinutes} min',
               icon: Icons.content_cut,
               onTap: () {
                 setState(() {
                   _service = s;
+                  _barber = null;
                   _slot = null;
                   _slots = [];
                 });
@@ -265,8 +266,19 @@ class _BookingPageState extends State<BookingPage> {
         if (barbers.isEmpty) {
           return _emptyHint('No hay barberos disponibles todavía.');
         }
+        // Filtra por especialidad del barbero según la categoría del servicio.
+        final category = _service?.category.trim().toLowerCase() ?? '';
+        final filtered = barbers.where((b) {
+          if (category.isEmpty) return true;
+          final specialty = b.specialty.trim().toLowerCase();
+          return specialty.isEmpty || specialty.contains(category);
+        }).toList();
+        if (filtered.isEmpty) {
+          return _emptyHint(
+              'No hay barberos con la especialidad de este servicio todavía.');
+        }
         return Column(
-          children: barbers.map((b) {
+          children: filtered.map((b) {
             final selected = _barber?.id == b.id;
             return _selectableTile(
               selected: selected,

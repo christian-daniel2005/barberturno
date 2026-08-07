@@ -4,6 +4,7 @@ class ServiceModel {
   final String id;
   final String name;
   final String description;
+  final String category; // tipo de servicio: permite filtrar barberos por especialidad
   final double price;
   final int durationMinutes;
   final String? imageUrl;
@@ -13,6 +14,7 @@ class ServiceModel {
     required this.id,
     required this.name,
     required this.description,
+    this.category = '',
     required this.price,
     required this.durationMinutes,
     this.imageUrl,
@@ -25,6 +27,7 @@ class ServiceModel {
       id: doc.id,
       name: data['name'] ?? '',
       description: data['description'] ?? '',
+      category: data['category'] ?? '',
       price: (data['price'] ?? 0).toDouble(),
       durationMinutes: data['durationMinutes'] ?? 30,
       imageUrl: data['imageUrl'],
@@ -36,6 +39,7 @@ class ServiceModel {
     return {
       'name': name,
       'description': description,
+      'category': category,
       'price': price,
       'durationMinutes': durationMinutes,
       'imageUrl': imageUrl,
