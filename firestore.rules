@@ -30,8 +30,11 @@ service cloud.firestore {
       // (Los barberos visibles para reservar viven en la coleccion 'barbers'.)
       allow read: if isOwner(userId) || isAdmin();
 
-      // Un usuario solo puede crear SU PROPIO documento (uid == auth.uid).
-      allow create: if isOwner(userId);
+      // Un usuario solo puede crear SU PROPIO documento (uid == auth.uid)
+      // y SOLO como cliente: evita que un usuario se autopromueva a
+      // 'barber' o 'admin' creando su documento con otro rol.
+      allow create: if isOwner(userId) &&
+        request.resource.data.role == 'client';
 
       // El propio usuario edita su perfil PERO NO puede cambiar su rol
       // (evita escalada de privilegios: que un cliente se vuelva admin).
