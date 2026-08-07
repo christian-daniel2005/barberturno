@@ -16,19 +16,19 @@ class BusinessHoursModel {
 
   factory BusinessHoursModel.defaults() => BusinessHoursModel(
         openHour: 9,
-        closeHour: 20,
+        closeHour: 19,
         slotMinutes: 30,
-        workingDays: const [1, 2, 3, 4, 5, 6], // Lun a Sáb
+        workingDays: const [1, 2, 3, 4, 5, 6, 7], // Lun a Dom
       );
 
   factory BusinessHoursModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return BusinessHoursModel(
       openHour: data['openHour'] ?? 9,
-      closeHour: data['closeHour'] ?? 20,
+      closeHour: data['closeHour'] ?? 19,
       slotMinutes: data['slotMinutes'] ?? 30,
       workingDays: (data['workingDays'] as List?)?.cast<int>() ??
-          const [1, 2, 3, 4, 5, 6],
+          const [1, 2, 3, 4, 5, 6, 7],
     );
   }
 

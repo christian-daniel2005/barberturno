@@ -30,6 +30,6 @@ class AppConstants {
 
   // Configuración de horarios
   static const int defaultOpenHour = 9; // 9:00 AM
-  static const int defaultCloseHour = 20; // 8:00 PM
+  static const int defaultCloseHour = 19; // 7:00 PM
   static const int slotDurationMinutes = 30;
 }
