@@ -54,32 +54,47 @@ class _BookingPageState extends State<BookingPage> {
       _loadingSlots = true;
       _slot = null;
     });
-    final hours = await _scheduleRepo.getBusinessHours();
-    final busy = await _appointmentRepo.getBusySlots(
-      barberId: _barber!.id,
-      day: _date!,
-    );
-    final blocks = await _scheduleRepo.getBlocksForDay(
-      barberId: _barber!.id,
-      day: _date!,
-    );
-    // Los bloqueos del barbero ocupan la duración de un slot de la barbería.
-    final busyAll = [
-      ...busy,
-      ...blocks
-          .map((e) => (start: e.value, durationMinutes: hours.slotMinutes)),
-    ];
-    final slots = AvailabilityEngine.availableSlots(
-      date: _date!,
-      hours: hours,
-      serviceDuration: _service!.durationMinutes,
-      busy: busyAll,
-    );
-    if (!mounted) return;
-    setState(() {
-      _slots = slots;
-      _loadingSlots = false;
-    });
+    try {
+      final hours = await _scheduleRepo.getBusinessHours();
+      final busy = await _appointmentRepo.getBusySlots(
+        barberId: _barber!.id,
+        day: _date!,
+      );
+      final blocks = await _scheduleRepo.getBlocksForDay(
+        barberId: _barber!.id,
+        day: _date!,
+      );
+      // Los bloqueos del barbero ocupan la duración de un slot de la barbería.
+      final busyAll = [
+        ...busy,
+        ...blocks
+            .map((e) => (start: e.value, durationMinutes: hours.slotMinutes)),
+      ];
+      final slots = AvailabilityEngine.availableSlots(
+        date: _date!,
+        hours: hours,
+        serviceDuration: _service!.durationMinutes,
+        busy: busyAll,
+      );
+      if (!mounted) return;
+      setState(() {
+        _slots = slots;
+        _loadingSlots = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _slots = [];
+        _loadingSlots = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'No se pudieron cargar los horarios. Revisa los índices o tu conexión.'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
   }
 
   Future<void> _confirmBooking() async {
@@ -144,16 +159,14 @@ class _BookingPageState extends State<BookingPage> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          _stepTitle('1', 'Elige tu sucursal (sede)'),
+          _stepTitle('1', 'Elige tu sucursal (Sede en Pampas)'),
           const SizedBox(height: 12),
           _branchSelector(),
           const SizedBox(height: 28),
-          if (_branch != null) ...[
-            _stepTitle('2', 'Elige un servicio'),
-            const SizedBox(height: 12),
-            _serviceSelector(),
-            const SizedBox(height: 28),
-          ],
+          _stepTitle('2', 'Elige un servicio'),
+          const SizedBox(height: 12),
+          _serviceSelector(),
+          const SizedBox(height: 28),
           if (_service != null) ...[
             _stepTitle('3', 'Elige tu barbero'),
             const SizedBox(height: 12),
@@ -374,11 +387,22 @@ class _BookingPageState extends State<BookingPage> {
         }
         final branches = snap.data!;
         if (branches.isEmpty) {
-          return _emptyHint('Sede Central Principal');
+          return _emptyHint('Cargando sedes de Pampas Tayacaja...');
+        }
+        // Asignar por defecto la primera sede si aún no hay ninguna seleccionada
+        if (_branch == null && branches.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _branch == null) {
+              setState(() {
+                _branch = branches.first;
+              });
+            }
+          });
         }
         return Column(
           children: branches.map((b) {
-            final selected = _branch?.id == b.id;
+            final selected = (_branch?.id == b.id) ||
+                (_branch == null && b.id == branches.first.id);
             return _selectableTile(
               selected: selected,
               title: b.name,
@@ -423,10 +447,10 @@ class _BookingPageState extends State<BookingPage> {
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
           const SizedBox(height: 14),
+          _summaryRow(Icons.store, _branch != null ? _branch!.name : 'Sede Central Pampas'),
           _summaryRow(Icons.content_cut, _service!.name),
           _summaryRow(Icons.person, _barber!.name),
           _summaryRow(Icons.calendar_today, dateLabel),
-          if (_branch != null) _summaryRow(Icons.store, _branch!.name),
           _summaryRow(
               Icons.payments, 'Precio original: S/ ${originalPrice.toStringAsFixed(2)}'),
           if (_appliedPromo != null)

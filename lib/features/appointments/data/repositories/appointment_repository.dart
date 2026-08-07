@@ -50,22 +50,31 @@ class AppointmentRepository {
       return batch.commit();
     }
 
-    if (status == AppConstants.appointmentCompleted && loyaltyRepo != null) {
-      final docSnap = await _collection.doc(id).get();
-      if (docSnap.exists) {
-        final data = docSnap.data() as Map<String, dynamic>;
-        final clientId = data['clientId'] as String;
-        final price = (data['servicePrice'] as num).toDouble();
-        final serviceName = data['serviceName'] as String;
-        final points = (price * AppConstants.pointsPerSol).round();
+    if (status == AppConstants.appointmentCompleted) {
+      if (loyaltyRepo != null) {
+        final docSnap = await _collection.doc(id).get();
+        if (docSnap.exists) {
+          final data = docSnap.data() as Map<String, dynamic>;
+          final clientId = data['clientId'] as String;
+          final price = (data['servicePrice'] as num).toDouble();
+          final serviceName = data['serviceName'] as String;
+          final points = (price * AppConstants.pointsPerSol).round();
 
-        await loyaltyRepo.addPoints(
-          uid: clientId,
-          points: points,
-          reason: 'Cita completada: $serviceName',
-          appointmentId: id,
-        );
+          await loyaltyRepo.addPoints(
+            uid: clientId,
+            points: points,
+            reason: 'Cita completada: $serviceName',
+            appointmentId: id,
+          );
+        }
       }
+
+      // Al completar, la cita ya ocupó su lugar y liberamos el slot ocupado
+      // para que ese horario vuelva a aparecer como disponible.
+      final batch = _firestore.batch();
+      batch.update(_collection.doc(id), {'status': status});
+      batch.delete(_firestore.collection('busy_slots').doc(id));
+      return batch.commit();
     }
 
     return _collection.doc(id).update({'status': status});
