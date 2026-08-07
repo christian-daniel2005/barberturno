@@ -120,14 +120,19 @@ class AppointmentRepository {
   }) {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
+    // Igualdad simple (barberId) + filtro del día y orden en el cliente
+    // para no requerir un índice compuesto en Firestore.
     return _collection
         .where('barberId', isEqualTo: barberId)
-        .where('dateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('dateTime', isLessThan: Timestamp.fromDate(end))
-        .orderBy('dateTime', descending: false)
         .snapshots()
         .map((snap) {
-      return snap.docs.map((d) => AppointmentModel.fromFirestore(d)).toList();
+      final list = snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .where((a) =>
+              !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
+          .toList()
+        ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return list;
     });
   }
 
@@ -150,19 +155,25 @@ class AppointmentRepository {
   }) async {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
+    // Consultamos solo por igualdad (barberId) y filtramos el rango del día
+    // en el cliente para no depender de un índice compuesto en Firestore.
     final snap = await _firestore
         .collection('busy_slots')
         .where('barberId', isEqualTo: barberId)
-        .where('dateTime', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('dateTime', isLessThan: Timestamp.fromDate(end))
         .get();
 
-    return snap.docs.map((d) {
+    final slots = <({DateTime start, int durationMinutes})>[];
+    for (final d in snap.docs) {
       final data = d.data();
-      return (
-        start: (data['dateTime'] as Timestamp).toDate(),
-        durationMinutes: data['durationMinutes'] as int
-      );
-    }).toList();
+      final ts = data['dateTime'];
+      if (ts is! Timestamp) continue;
+      final dt = ts.toDate();
+      if (dt.isBefore(start) || !dt.isBefore(end)) continue;
+      slots.add((
+        start: dt,
+        durationMinutes: data['durationMinutes'] as int,
+      ));
+    }
+    return slots;
   }
 }
