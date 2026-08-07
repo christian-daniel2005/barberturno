@@ -89,7 +89,11 @@ service cloud.firestore {
     // ===== CITAS =====
     match /appointments/{appointmentId} {
       // Lectura restringida: privacidad absoluta de las citas.
+      // 'resource == null' permite el read de un documento aún inexistente:
+      // es lo que usa createAppointment dentro de runTransaction para
+      // consultar si el horario sigue libre sin romper la transacción.
       allow read: if isAdmin() || (isAuthenticated() && (
+        resource == null ||
         resource.data.clientId == request.auth.uid ||
         resource.data.barberId == request.auth.uid
       ));
