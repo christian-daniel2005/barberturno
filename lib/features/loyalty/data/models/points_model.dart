@@ -22,8 +22,15 @@ class PointsModel {
       pointsEarned: data['pointsEarned'] ?? 0,
       reason: data['reason'] ?? '',
       appointmentId: data['appointmentId'] ?? '',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      createdAt: _parseCreatedAt(data['createdAt']),
     );
+  }
+
+  static DateTime _parseCreatedAt(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+    if (value is DateTime) return value;
+    return DateTime.now();
   }
 
   Map<String, dynamic> toFirestore() {

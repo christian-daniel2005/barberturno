@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- El permiso INTERNET es requerido para que la app se conecte a
+         Firebase Auth/Firestore en TODOS los builds (incluido release). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="barber_turno"
+        android:label="BarberTurno"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

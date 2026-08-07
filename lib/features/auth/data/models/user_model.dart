@@ -30,7 +30,7 @@ class UserModel {
       phone: data['phone'] ?? '',
       role: data['role'] ?? 'client',
       photoUrl: data['photoUrl'],
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      createdAt: _parseCreatedAt(data['createdAt']),
       isActive: data['isActive'] ?? true,
     );
   }
@@ -45,6 +45,13 @@ class UserModel {
       'createdAt': Timestamp.fromDate(createdAt),
       'isActive': isActive,
     };
+  }
+
+  static DateTime _parseCreatedAt(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+    if (value is DateTime) return value;
+    return DateTime.now();
   }
 
   UserModel copyWith({

@@ -1,12 +1,221 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\REPORTE_DATABASE.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\REPORTE_DATABASE.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\.copilot\\plans\\plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\README_EVALUACION_RUBRICA.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\README_EVALUACION_RUBRICA.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\TABLA_RESUMEN_EVALUACION.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\TABLA_RESUMEN_EVALUACION.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INDICE_MAESTRO_EVALUACION.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\INDICE_MAESTRO_EVALUACION.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\00_COMIENZA_AQUI.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\00_COMIENZA_AQUI.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1705804583\\DICCIONARIO_DATOS_COMPLETO.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "DICCIONARIO_DATOS_COMPLETO.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1705804583\\DICCIONARIO_DATOS_COMPLETO.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1705804583\\DICCIONARIO_DATOS_COMPLETO.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1705804583\\DICCIONARIO_DATOS_COMPLETO.md",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\Temp\\CopilotBaseline\\Deleted\\1705804583\\DICCIONARIO_DATOS_COMPLETO.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T16:54:41.382Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PLAN_CORRECCIONES_P1_P2_P3_P4.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md",
+              "RelativeToolTip": "documentacion del ing\\PLAN_CORRECCIONES_P1_P2_P3_P4.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAOkBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:28:22.304Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "EVALUACION_RUBRICA_BARBERTURNO_2026.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md",
+              "RelativeToolTip": "documentacion del ing\\EVALUACION_RUBRICA_BARBERTURNO_2026.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAOgBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:27:32.287Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "REPORTE_DATABASE.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\REPORTE_DATABASE.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\REPORTE_DATABASE.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\REPORTE_DATABASE.md",
+              "RelativeToolTip": "documentacion del ing\\REPORTE_DATABASE.md",
+              "ViewState": "AgIAACEAAAAAAAAAAAAAAGwBAABBAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:17:38.681Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "DICCIONARIO_DATOS_COMPLETO.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md",
+              "RelativeToolTip": "documentacion del ing\\DICCIONARIO_DATOS_COMPLETO.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:38:19.489Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "00_COMIENZA_AQUI.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\00_COMIENZA_AQUI.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\00_COMIENZA_AQUI.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\00_COMIENZA_AQUI.md",
+              "RelativeToolTip": "documentacion del ing\\00_COMIENZA_AQUI.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAF4BAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:37:14.56Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "RESUMEN_EJECUTIVO_EVALUACION_BD.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md",
+              "RelativeToolTip": "documentacion del ing\\RESUMEN_EJECUTIVO_EVALUACION_BD.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:29:37.919Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md",
+              "RelativeToolTip": "documentacion del ing\\INSTRUCCIONES_ACTUALIZAR_REPORTE_DOCX.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEkBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:30:26.31Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "INDICE_MAESTRO_EVALUACION.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INDICE_MAESTRO_EVALUACION.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\INDICE_MAESTRO_EVALUACION.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\INDICE_MAESTRO_EVALUACION.md",
+              "RelativeToolTip": "documentacion del ing\\INDICE_MAESTRO_EVALUACION.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGIBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:32:25.549Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "TABLA_RESUMEN_EVALUACION.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\TABLA_RESUMEN_EVALUACION.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\TABLA_RESUMEN_EVALUACION.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\TABLA_RESUMEN_EVALUACION.md",
+              "RelativeToolTip": "documentacion del ing\\TABLA_RESUMEN_EVALUACION.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAALUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:31:42.81Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "README_EVALUACION_RUBRICA.md",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\README_EVALUACION_RUBRICA.md",
+              "RelativeDocumentMoniker": "documentacion del ing\\README_EVALUACION_RUBRICA.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\Documents\\VII CICLO\\villazana\\new. ing\\team dev\\Desarrollo Movil\\barber_turno\\documentacion del ing\\README_EVALUACION_RUBRICA.md",
+              "RelativeToolTip": "documentacion del ing\\README_EVALUACION_RUBRICA.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:31:00.504Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md [Versi\u00F3n preliminar]",
+              "DocumentMoniker": "C:\\Users\\CRISTIAN\\.copilot\\plans\\plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\.copilot\\plans\\plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md",
+              "ToolTip": "C:\\Users\\CRISTIAN\\.copilot\\plans\\plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md [Versi\u00F3n preliminar]",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\..\\.copilot\\plans\\plan-configurar-proyecto-barber-turno-para-ejecutar-en-visual-studio.md [Versi\u00F3n preliminar]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-07-09T15:10:54.824Z",
+              "EditorCaption": " [Versi\u00F3n preliminar]"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

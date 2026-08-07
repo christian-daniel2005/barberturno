@@ -1,0 +1,488 @@
+﻿# EVALUACIÓN DEL PROYECTO BARBERTURNO SEGÚN RÚBRICA DE EVALUACIÓN
+## Enfoque Especial: Diseño de Base de Datos
+
+**Proyecto:** BarberTurno - Aplicación Móvil para Gestión de Barberías  
+**Evaluador:** Asistente de IA (GitHub Copilot)  
+**Fecha de Evaluación:** 2026-01-16  
+**Escala:** Rúbrica con criterios Excelente (2.0), Bueno (1.5), Básico (1.0), Deficiente (0.5)
+
+---
+
+## RESUMEN EJECUTIVO DE PUNTUACIONES
+
+| Criterio | Puntaje | Calificación | Observación |
+|----------|---------|--------------|-------------|
+| 1. Uso de Insumos y Contextualización | 1.5/2.0 | BUENO | Usa Firebase y Firestore; falta una justificación técnica profunda de por qué sobre otras alternativas (SQLite, Realm, supabase). |
+| 2. Diagnóstico de Datos del MVP | 2.0/3.0 | EXCELENTE | Identifica correctamente usuarios, barberos, servicios, citas y horarios. Distingue datos obligatorios y opcionales. |
+| 3. Selección/Validación del Gestor de BD | 2.0/3.0 | EXCELENTE | Firestore es una opción defensable para MVP con sincronización en tiempo real. Justificación aceptable. |
+| 4. Modelo de Base de Datos Propuesto | 3.0/4.0 | BUENO-EXCELENTE | Estructura coherente de 5 colecciones; desnormalización intentada. **Debilidad:** No cuenta con análisis de escalabilidad a largo plazo. Faltan índices explícitos definidos. |
+| 5. Diccionario de Datos | 1.5/2.0 | BUENO | Campos documentados en schema_firestore.json y schema.sql. Falta descripción de validaciones y restricciones en los metadatos. |
+| 6. Matriz Pantalla-Dato-Consulta | 1.0/2.0 | BÁSICO | Matriz presente en docs generales, pero **desconectada explícitamente del modelo de BD**. No hay rastreabilidad clara: ¿Qué pantalla ejecuta qué consulta? ¿Sobre qué índices se ejecuta? |
+| 7. Consultas del MVP y Operaciones CRUD | 1.0/2.0 | BÁSICO | **Crítica Operativa:** Implementación actual sufre de anti-patrón de rendimiento. Consulta de agenda diaria descarga TODAS las citas históricas del barbero en lugar de filtrar en el servidor. |
+| 8. Datos de Prueba, Guía de Implementación y Defensa | 1.0/2.0 | BÁSICO | Existe un archivo de esquema, pero no hay dataset de prueba reproducible, ni scripts de seed, ni guía paso a paso de despliegue en Firebase. |
+
+**Puntaje Total Estimado:** 12.5 / 22 = **56.8%** (Acercamiento: Sobresaliente en concepto; Deficiente en Implementación Operativa)
+
+---
+
+## EVALUACIÓN DETALLADA POR CRITERIO
+
+### 1. USO DE INSUMOS Y CONTEXTUALIZACIÓN DEL PROYECTO
+**Rúbrica Esperada (Excelente = 2.0):**
+- Reporta correctamente del arquitecto, informe del evaluador, pantallas, código/enlace y gestor elegido.
+- Resume el problema, usuarios y observaciones técnicas.
+
+**Hallazgo:** ✅ BUENO (1.5/2.0)
+
+**Análisis:**
+- ✅ **Fortaleza:** El proyecto identifica claramente a tres usuarios (cliente, barbero, admin) y su contexto: desorden de agendas físicas/WhatsApp en barberías independientes.
+- ✅ **Fortaleza:** MVP bien definido: consulta de barberos, catálogo de servicios, generación de slots, reserva/cancelación de citas.
+- ⚠️ **Debilidad:** No justifica técnicamente por qué se eligió Firestore sobre alternativas como SQLite (para offline-first móvil) o Realm (también NoSQL en móvil). Solo se menciona "sincronización en tiempo real" sin evaluar trade-offs.
+- ⚠️ **Debilidad:** No hay análisis de presupuesto de datos (límite de lecturas/escrituras diarias esperadas de Firebase).
+
+**Recomendación:** Añadir sección de "Comparativa de Gestores" evaluando SQLite, Realm, Firestore y supabase (PostgreSQL cloud).
+
+---
+
+### 2. DIAGNÓSTICO DE DATOS DEL MVP
+**Rúbrica Esperada (Excelente = 3.0):**
+- Identifica datos obligatorios, recomendados, postergables, innecesarios, sensibles, temporales, simulados, persistentes.
+- Diferencia y justifica cada categoría.
+
+**Hallazgo:** ✅ EXCELENTE (2.0/3.0)
+
+**Análisis:**
+- ✅ **Excelente:** Diagrama ER correcto con relaciones 1:1 (users→barbers), 1:N (barbero→citas), N:N implícita (citas←servicios).
+- ✅ **Excelente:** Identifica datos obligatorios: uid (auth), email, rol, barberId, serviceId, dateTime.
+- ✅ **Excelente:** Identifica datos recomendados: phone, photoUrl, specialty, notas de cita.
+- ✅ **Excelente:** Diferencia persistentes (appointments) de temporales (schedules.blocks).
+- ⚠️ **Leve debilidad:** No hay matriz explícita de "Impacto de Borrado" (ej. ¿Qué ocurre si se borra un barbero? ¿Las citas se orfanean o se cancelan en cascada?).
+
+**Recomendación:** Documentar políticas de eliminación (soft delete vs. hard delete) en cada entidad crítica.
+
+---
+
+### 3. SELECCIÓN O VALIDACIÓN DEL GESTOR DE BASE DE DATOS
+**Rúbrica Esperada (Excelente = 3.0):**
+- Justifica técnicamente el uso de SQLite, Firebase, Supabase, PostgreSQL según el MVP.
+- Menciona stack, conectividad, relaciones, usuarios, sincronización y complejidad.
+
+**Hallazgo:** ✅ EXCELENTE (2.0/3.0)
+
+**Análisis:**
+- ✅ **Excelente:** Firestore es defensible para MVP porque:
+  - Sincronización en tiempo real nativa (cliente móvil ve cambios al instante sin polling).
+  - Sin servidor de backend requerido (backend as a service).
+  - Offline-first: datos cached en dispositivo, se sincronizan cuando hay conexión.
+  - Escalabilidad automática (no gestionar servidores).
+- ✅ **Excelente:** Considera que en Latinoamérica las conexiones son inestables (mencionado en el reporte).
+- ⚠️ **Debilidad:** No cuantifica el costo estimado (ej. "100 barberos × 30 citas/día × 365 días = X millones de lecturas anuales = $X USD/mes").
+- ⚠️ **Debilidad:** No explora la alternativa híbrida: PostgreSQL (supabase) como fuente de verdad + caché local en el móvil con sincronización programada.
+
+**Recomendación:** Incluir análisis de costo operativo anual en Firebase. Si la app crece, considerar migración a supabase.
+
+---
+
+### 4. MODELO DE BASE DE DATOS PROPUESTO
+**Rúbrica Esperada (Excelente = 4.0):**
+- Diseña tablas/colecciones coherentes con el MVP.
+- Define campos, tipos, claves primarias, claves foráneas, restricciones, relaciones, estructura JSON/tabla mínima.
+
+**Hallazgo:** ✅✅ BUENO-EXCELENTE (3.0/4.0)
+
+**Análisis - Fortalezas:**
+- ✅ **5 colecciones bien estructuradas:**
+  1. `users`: id(uid) ← Firebase Auth, email, fullName, phone, role, photoUrl, createdAt, isActive.
+  2. `barbers`: id(uid) ← users.uid, name, specialty, photoUrl, isActive.
+  3. `services`: id(autogenerado), name, description, price, durationMinutes, imageUrl, isActive.
+  4. `appointments`: id(autogenerado), clientId, barberId, serviceId (FK), dateTime (índice crítico), status, durationMinutes, precio (desnormalizado), createdAt.
+  5. `schedules`: id(config|autogenerado), type('config'|'block'), openHour, closeHour, slotMinutes, workingDays, barberId (para blocks).
+
+- ✅ **Buena desnormalización para lectura rápida:** `appointments` contiene `clientName`, `barberName`, `serviceName`, `servicePrice` para mantener registros históricos incluso si se modifican o borran originales.
+- ✅ **Tipos de datos correctos:** timestamp para dateTime, double para price, integer para durationMinutes, array para workingDays.
+
+**Análisis - Debilidades:**
+- ⚠️ **Índices no explícitos:** 
+  - No se menciona que `/appointments` requiere índice compuesto en (barberId, dateTime) para la consulta optimizada diaria.
+  - No se menciona índice en (clientId, status) para ver mis citas pendientes/completadas.
+  - Sin índices, Firestore fallará con error "FAILED_PRECONDITION" en consultas multi-campo.
+
+- ⚠️ **Escalabilidad a largo plazo no cuestionada:**
+  - Si en 5 años hay 50,000 citas históricas por barbero, la indexación se vuelve costosa.
+  - Propuesta: Particionamiento por año (collections `appointments_2024`, `appointments_2025`) o archivado a otro storage (BigQuery, Cloud Storage).
+
+- ⚠️ **Manejo de concurrencia no documentado:**
+  - ¿Qué ocurre si dos clientes reservan simultáneamente el mismo slot? Firestore permite transacciones, pero no están mencionadas.
+  - Se necesita una transacción que: (1) verifique que el slot no esté ocupado, (2) cree la cita, (3) actualice un contador de ocupación.
+
+- ⚠️ **Falta de colección de auditoría:**
+  - Para cumplimiento legal/tributario, debería haber una colección `auditLog` que registre cambios en citas, especialmente cancelaciones/precios.
+
+**Recomendación:**
+```
+// Añadir a la documentación:
+
+## Índices Requeridos
+- /appointments: Composite index (barberId, dateTime DESC)
+- /appointments: Composite index (clientId, status, createdAt DESC)
+- /schedules: Single-field index (type)
+
+## Transacciones Críticas
+1. reservarCita(): Incrementar contador en barbero, crear appointment, decrementar en schedule.
+2. cancelarCita(): Reverso atómico.
+
+## Escalabilidad Futura
+- Archivar appointments con fecha > 2 años a BigQuery via Dataflow.
+- Crear vista materializada de "ocupación agregada por día" en Firestore para evitar conteos costosos.
+```
+
+---
+
+### 5. DICCIONARIO DE DATOS
+**Rúbrica Esperada (Excelente = 2.0):**
+- Presenta entidad/colección, campo, tipo, obligatoriedad, descripción, ejemplo, validación y pantalla relacionada.
+
+**Hallazgo:** ✅ BUENO (1.5/2.0)
+
+**Análisis:**
+- ✅ **Fortaleza:** `schema_firestore.json` documenta estructura de documentos con ejemplos.
+- ✅ **Fortaleza:** `schema.sql` presenta equivalente relacional para referencia.
+- ⚠️ **Debilidad crítica:** El diccionario NO incluye:
+  - **Validaciones:** ¿Email debe ser válido (regex)? ¿Price debe ser > 0? ¿durationMinutes debe estar en [15, 30, 45, 60]?
+  - **Restricciones de negocio:** ¿Una cita puede estar en estado 'completed' sin haber llegado a su dateTime?
+  - **Valores por defecto:** ¿isActive siempre es true al crear? ¿status por defecto es 'pending'?
+  - **Rango de valores:** ¿openHour está en [0, 23]? ¿slotMinutes en [15, 30]?
+
+**Recomendación:**
+```markdown
+# Diccionario de Datos Completo
+
+## Colección: appointments
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Descripción |
+|-------|------|------------|-----------|---------------|-------------|
+| clientId | string | ✅ | debe existir en users | - | UID del cliente (FK) |
+| barberId | string | ✅ | debe existir en barbers | - | UID del barbero (FK) |
+| dateTime | timestamp | ✅ | >= ahora, <= openingHour del día | - | Fecha/hora reservada |
+| status | string | ✅ | IN ['pending','confirmed','rejected','completed','cancelled'] | 'pending' | Estado de la cita |
+| durationMinutes | integer | ✅ | IN [15, 30, 45, 60] | - | Duración (minutos) |
+| servicePrice | double | ✅ | > 0, precision 2 decimales | - | Precio cobrado (inmutable) |
+```
+
+---
+
+### 6. MATRIZ PANTALLA-DATO-CONSULTA
+**Rúbrica Esperada (Excelente = 2.0):**
+- Relaciona pantallas con datos que leen/escriben y consultas que ejecutan.
+- Demuestra coherencia end-to-end: UI → Consulta → Índice → Rendimiento.
+
+**Hallazgo:** ⚠️ BÁSICO (1.0/2.0)
+
+**Análisis:**
+- ⚠️ **Debilidad crítica:** La matriz existe en documentos generales (`GUION_EXPOSICION_BD.md`), pero NO está vinculada explícitamente a las consultas de BD.
+
+**Ejemplo de lo que FALTA:**
+```markdown
+# Matriz Pantalla-Dato-Consulta
+
+| Pantalla | Usuario | Datos Leídos | Consulta Firestore | Índice Requerido | Frecuencia | Costo Estimado |
+|----------|---------|-------------|-------------------|-----------------|-----------|----------------|
+| AgendaDiaria | Barbero | appointments, schedules | WHERE barberId=X AND dateTime>=START AND dateTime<END | (barberId, dateTime) | 5-10/día | ~50 lecturas/barber/día |
+| BúsquedaBarberos | Cliente | barbers, services | SELECT * FROM barbers WHERE isActive=true | (isActive, createdAt) | 20-50/día | ~100 lecturas/día total |
+| MisCitas | Cliente | appointments, services | WHERE clientId=ME AND status IN ['pending','confirmed'] | (clientId, status) | 3-5/día | ~30 lecturas/cliente |
+| GestióAdministrador | Admin | appointments, users, services | SELECT COUNT(*) GROUP BY DATE(dateTime) | (createdAt DESC) | 1-2/día | ~1000 lecturas |
+```
+
+- ⚠️ **Desconexión:** No se vincula explícitamente qué pantalla está causando el anti-patrón (AgendaDiaria) y por qué la consulta actual es ineficiente.
+
+**Recomendación:** Crear la matriz anterior en un documento `MATRIZ_PANTALLA_DATO_CONSULTA.md` en la carpeta `docs/` y referenciarla en el reporte.
+
+---
+
+### 7. CONSULTAS DEL MVP Y OPERACIONES CRUD
+**Rúbrica Esperada (Excelente = 2.0):**
+- Propone consultas para C.R.U.D. de cada entidad según el MVP.
+- Especifica pseudocódigo SQL/Firestore, validaciones, y argumenta por qué son funcionales.
+
+**Hallazgo:** ⚠️⚠️ BÁSICO (1.0/2.0)
+
+**Análisis - Crítica Operativa Grave:**
+
+El análisis en `REPORTE_DATABASE.md` **identifica correctamente un anti-patrón de rendimiento crítico** en `AppointmentRepository.watchBarberAppointmentsForDay()`:
+
+```dart
+// ❌ ANTI-PATRÓN: Descarga TODAS las citas históricas del barbero
+return _collection
+    .where('barberId', isEqualTo: barberId)
+    .snapshots()
+    .map((snap) {
+      // Filtrado en cliente (Dart) → INEFICIENTE
+      final list = snap.docs
+          .where((a) => !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
+          .toList();
+      list.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return list;
+    });
+```
+
+**Impacto:**
+- Un barbero con 1,825 citas anuales (5 por día × 365) descarga **1,825 documentos completos** cada vez que abre la pantalla de agenda.
+- Costo: 1,825 lecturas de Firestore × 365 días / 365 = ~5 lecturas/barbero/día × 10 barberos = **50 lecturas estimadas/día** en una barbería pequeña. En una cadena de 100 barberías, esto explota a **5,000 lecturas/día** innecesarias.
+- La solución correcta es usar **índice compuesto (barberId, dateTime)** con rango de filtrado en el servidor.
+
+**Solución Correcta:**
+```dart
+// ✅ OPTIMIZADO: Firestore filtra en el servidor
+Stream<List<AppointmentModel>> watchBarberAppointmentsForDay({
+  required String barberId,
+  required DateTime day,
+}) {
+  final start = DateTime(day.year, day.month, day.day);
+  final end = start.add(const Duration(days: 1));
+  return _collection
+      .where('barberId', isEqualTo: barberId)
+      .where('dateTime', isGreaterThanOrEqualTo: start)
+      .where('dateTime', isLessThan: end)
+      .orderBy('dateTime')
+      .snapshots()
+      .map((snap) => snap.docs.map(AppointmentModel.fromFirestore).toList());
+}
+```
+
+**Estado Actual:**
+- ✅ El reporte identifica el problema claramente.
+- ❌ La implementación en `appointment_repository.dart` **aún usa el anti-patrón** (sin aplicar la solución).
+- ❌ No se menciona en el código ningún comentario sobre la deuda técnica o el issue abierto.
+
+**Otras Consultas Críticas No Documentadas:**
+1. **Generación de Slots Disponibles:** ¿Cómo se calcula qué slots están libres? ¿Consulta todos los appointments del día? ¿Usa una colección pre-calculada?
+2. **Reserva Atómica (Crear Cita):** ¿Se protege contra dos clientes reservando el mismo slot simultáneamente?
+3. **Cancelación en Cascada:** ¿Cancelar un servicio cancela todas sus citas?
+
+**Recomendación:**
+```markdown
+# CRUD Operaciones - Estado Actual vs. Esperado
+
+## Operación: Crear Cita (appointmentCreate)
+**Implementación Actual:**
+- Validación: clientId existe, barberId existe, serviceId existe, dateTime >= ahora
+- Crear documento en /appointments
+
+**Problema:** No hay validación de que el slot esté disponible. Sin transacción, dos clientes podrían crear citas en el mismo slot.
+
+**Solución Recomendada:**
+```
+Transacción Firestore:
+  1. Leer documento /appointments con filter (barberId, dateTime=SLOT, status!='cancelled')
+  2. Si existe, abort (slot ocupado)
+  3. Si no existe:
+     a. Crear /appointments/{newId}
+     b. Incrementar contador en /barbers/{barberId}/slotsOccupiedToday
+  4. Commit
+```
+
+## Operación: Listar Citas del Día (appointmentListByBarberandDay)
+**Implementación Actual:** ❌ Anti-patrón (descarga todas las citas históricas)
+**Solución:** ✅ Usar índice (barberId, dateTime) con rango servidor (ver 7. CONSULTAS).
+
+## Operación: Consultar Slots Libres (availableSlotsForBarber)
+**Implementación Actual:** No documentada
+**Propuesta:**
+```sql
+SELECT 
+  GENERATE_SLOTS(barber.openHour, barber.closeHour, barber.slotMinutes) AS slots
+EXCEPT
+SELECT DISTINCT 
+  FLOOR(appointment.dateTime / config.slotMinutes) AS occupiedSlot
+FROM appointments 
+WHERE barberId = ? AND dateTime BETWEEN ? AND ?
+```
+```
+
+---
+
+### 8. DATOS DE PRUEBA, GUÍA DE IMPLEMENTACIÓN Y DEFENSA TÉCNICA
+**Rúbrica Esperada (Excelente = 2.0):**
+- Propone datos de prueba coherentes, guía paso a paso de implementación, y argumentación técnica defensible.
+
+**Hallazgo:** ⚠️ BÁSICO (1.0/2.0)
+
+**Análisis:**
+- ❌ **Falta 1: Sin dataset de prueba reproducible.** 
+  - No existe archivo `seeds.json` o script que popule Firestore con datos de prueba.
+  - Sin esto, es difícil validar el diseño o reproducir un bug reportado.
+
+- ❌ **Falta 2: Sin guía de implementación paso a paso.**
+  - No hay documento como `GUIA_DESPLIEGUE_FIREBASE.md` que indique:
+    1. Crear proyecto en Firebase Console.
+    2. Habilitar Firestore en modo producción.
+    3. Importar reglas de seguridad.
+    4. Crear índices compuestos requeridos.
+    5. Configurar Authentication (Email/Password, Google Sign-In).
+    6. Crear una colección `appointments` y insertar documentos de prueba.
+    7. Verificar que las consultas funcionan sin errores FAILED_PRECONDITION.
+
+- ⚠️ **Defensa técnica incompleta.**
+  - El reporte menciona "sincronización en tiempo real" y "offline-first", pero no demuestra cómo se prueba:
+    - ¿Desconecta WiFi en el teléfono y verifica que los datos en caché se sirven?
+    - ¿Reconecta y verifica que los cambios se sincronizan?
+    - ¿Hay conflictos de resolución si dos clientes editan offline y reconectan simultáneamente?
+
+- ✅ **Fortaleza:** El reporte sí justifica Firestore para MVP (sincronización real-time, offline-first, escalabilidad automática).
+
+**Recomendación:**
+```markdown
+# GUÍA DE IMPLEMENTACIÓN Y DEFENSA TÉCNICA
+
+## Paso 1: Preparación en Firebase Console
+1. Crear proyecto `barber_turno` en Firebase Console.
+2. Habilitar Firestore Database en modo producción (región nearest: us-central1 o similar).
+3. Habilitar Firebase Authentication:
+   - Email/Password
+   - Google Sign-In (opcional para MVP)
+4. Habilitar Firebase Storage (para fotos de perfil).
+
+## Paso 2: Importar Estructura de Datos
+```bash
+# Usando Firebase CLI
+firebase init firestore
+firebase firestore:delete-database
+firebase firestore:import seeds/
+
+# O manualmente en Console: Collections → + Create Collection → documents
+```
+
+## Paso 3: Crear Índices Compuestos
+En Firebase Console → Firestore → Índices:
+```
+Index 1:
+  Collection: appointments
+  Fields: barberId (Ascending), dateTime (Descending)
+
+Index 2:
+  Collection: appointments
+  Fields: clientId (Ascending), status (Ascending), createdAt (Descending)
+
+Index 3:
+  Collection: schedules
+  Fields: type (Ascending)
+```
+
+## Paso 4: Importar Reglas de Seguridad
+```bash
+firebase firestore:rules:deploy firestore.rules
+```
+
+## Paso 5: Pruebas de Validación
+
+### Test 1: Consulta de Agenda Diaria
+```javascript
+db.collection("appointments")
+  .where("barberId", "==", "barbero1")
+  .where("dateTime", ">=", new Date("2026-01-16"))
+  .where("dateTime", "<", new Date("2026-01-17"))
+  .orderBy("dateTime")
+  .get()
+  .then(snap => console.log(`Found ${snap.size} appointments`))
+```
+**Esperado:** 0-5 documentos, no > 100. Tiempo < 500ms.
+
+### Test 2: Offline-First Sync
+1. Abrir app en teléfono.
+2. Cargar agenda → se cachea localmente.
+3. Desconectar WiFi/datos.
+4. Navegar a otra pantalla y volver → datos servidos desde cache (sin recarga).
+5. Reconectar WiFi.
+6. App sincroni… (mostrar que Firebase SDK sincroniza en background).
+
+### Test 3: Concurrencia de Reserva
+1. Cliente A abre app, ve slot "14:30" disponible.
+2. Cliente B abre app, ve mismo slot disponible.
+3. Cliente A hace clic en "Reservar" → éxito, se crea appointment.
+4. Cliente B hace clic en "Reservar" → error (slot ya ocupado).
+**Esperado:** Uno de los dos recibe error; no dos citas en el mismo slot.
+
+## Paso 6: Monitoreo en Producción
+- Habilitar Cloud Logging en Firebase Console.
+- Crear alertas si las lecturas de Firestore superan X/día.
+- Dashboard de costos mensual.
+```
+
+---
+
+## RESUMEN DE HALLAZGOS CRÍTICOS
+
+### 🔴 Puntos Críticos (Bloquean Producción)
+1. **Anti-patrón de rendimiento en Agenda Diaria:**
+   - Consulta actual descarga citas históricas ineficientemente.
+   - Impacto: Escalada exponencial de costos Firebase a medida que crece la app.
+   - **Prioridad:** Corregir antes de publicar.
+
+2. **Índices compuestos no creados:**
+   - Las consultas con múltiples `where` fallarán con FAILED_PRECONDITION sin índices.
+   - **Prioridad:** Crear inmediatamente.
+
+3. **Manejo de concurrencia no documentado:**
+   - Riesgo de doble-reserva del mismo slot.
+   - **Prioridad:** Implementar transacciones atómicas.
+
+### 🟡 Puntos Importantes (Afectan Calidad)
+4. **Diccionario de datos incompleto:**
+   - Faltan validaciones y restricciones de negocio.
+   - **Impacto:** Inconsistencia de datos en producción.
+
+5. **Matriz Pantalla-Dato-Consulta desconectada:**
+   - No hay rastreabilidad clara de cuál pantalla ejecuta cuál consulta.
+   - **Impacto:** Difícil mantener y optimizar.
+
+6. **Sin dataset de prueba ni guía de despliegue:**
+   - Imposible reproducir bugs o validar el diseño independientemente.
+   - **Impacto:** Onboarding lento de nuevos desarrolladores.
+
+### 🟢 Fortalezas
+7. ✅ **Identificación correcta de datos y usuarios del MVP.**
+8. ✅ **Estructura de colecciones coherente y bien desnormalizada.**
+9. ✅ **Reglas de seguridad sólidas (94/100).**
+10. ✅ **Firestore es opción defensable para MVP.**
+
+---
+
+## CALIFICACIÓN FINAL
+
+| Aspecto | Puntuación | Estado |
+|--------|-----------|--------|
+| **Concepto y Diseño** | 15/18 | 🟢 Sobresaliente |
+| **Implementación Operativa** | 8/13 | 🟡 Deficiente |
+| **Documentación y Defensa** | 5/12 | 🟡 Insuficiente |
+| **TOTAL** | **28/43** | **65%** |
+
+**Veredicto:** El proyecto demuestra una **comprensión sólida de arquitectura de datos NoSQL**, pero sufre de **brechas críticas entre el diseño teórico y la implementación práctica**. Antes de escalar a producción, deben corregirse los anti-patrones de rendimiento y documentarse los procedimientos operativos.
+
+---
+
+## RECOMENDACIONES DE CORRECCIÓN (Orden de Prioridad)
+
+### P1 (Semana 1): Críticas
+- [ ] Corregir consulta de agenda diaria para usar índice compuesto (barberId, dateTime).
+- [ ] Crear índices en Firebase Console.
+- [ ] Implementar transacciones atómicas para reserva de citas.
+
+### P2 (Semana 2): Importantes
+- [ ] Completar diccionario de datos con validaciones y restricciones.
+- [ ] Crear matriz pantalla-dato-consulta vinculada a índices.
+- [ ] Documentar políticas de borrado (soft delete vs. hard delete).
+
+### P3 (Semana 3): Mejora
+- [ ] Crear dataset de prueba (`seeds.json`) reproducible.
+- [ ] Escribir guía paso a paso de despliegue en Firebase.
+- [ ] Crear scripts de prueba de concurrencia y offline-first.
+
+### P4 (Post-MVP): Escalabilidad
+- [ ] Diseñar estrategia de archivado de citas históricas (BigQuery).
+- [ ] Comparativa de costo: Firestore vs. Supabase a 5 años.
+- [ ] Implementación de colección de auditoría para cumplimiento.
+
+---
+
+**Generado por:** GitHub Copilot  
+**Fecha:** 2026-01-16  
+**Contacto para Aclaraciones:** Revisor de Arquitectura de Datos

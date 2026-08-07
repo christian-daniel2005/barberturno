@@ -275,6 +275,8 @@ class _HistoryCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _row(Icons.person, appointment.barberName),
+          if (appointment.branchName != null)
+            _row(Icons.store, appointment.branchName!),
           _row(Icons.calendar_today, dateLabel),
           _row(Icons.payments,
               'S/ ${appointment.servicePrice.toStringAsFixed(2)}'),

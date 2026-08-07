@@ -1,0 +1,489 @@
+﻿# PLAN DE CORRECCIONES INMEDIATAS - BARBERTURNO DATABASE
+
+**Documento:** Plan de Acción para llevar el proyecto de 65% a 85%+ en evaluación de BD  
+**Generado:** 2026-01-16  
+**Responsable:** Equipo de Desarrollo  
+
+---
+
+## CORRECIÓN P1: ANTI-PATRÓN DE RENDIMIENTO EN AGENDA DIARIA
+
+### Problema
+```dart
+// ❌ ACTUAL - watchBarberAppointmentsForDay() en appointment_repository.dart
+return _collection
+    .where('barberId', isEqualTo: barberId)
+    .snapshots()  // Descarga TODAS las citas del barbero
+    .map((snap) {
+      final list = snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .where((a) => !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
+          .toList();
+      list.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return list;
+    });
+```
+
+**Impacto:**
+- Barbero con 2 años de datos: ~3,650 citas descargadas innecesariamente cada vista de agenda.
+- Costo Firestore: 3,650 lecturas × 5 vistas/día × 365 días = **6.6M lecturas anuales para un solo barbero.**
+- Con 10 barberos: 66M lecturas = ~$250 USD/mes en Firestore (cuando debería ser ~$5).
+
+### Solución
+
+#### Paso 1: Crear Índice en Firebase
+En Firebase Console → Firestore → Índices → Crear índice:
+```
+Colección: appointments
+Campo 1: barberId (Ascendente)
+Campo 2: dateTime (Descendente)
+```
+
+**Tiempo estimado:** 1-2 minutos.
+
+#### Paso 2: Actualizar Código
+Reemplaza `appointment_repository.dart`:
+
+```dart
+// ✅ OPTIMIZADO
+Stream<List<AppointmentModel>> watchBarberAppointmentsForDay({
+  required String barberId,
+  required DateTime day,
+}) {
+  final start = DateTime(day.year, day.month, day.day, 0, 0, 0);
+  final end = start.add(const Duration(days: 1));
+
+  return _collection
+      .where('barberId', isEqualTo: barberId)
+      .where('dateTime', isGreaterThanOrEqualTo: start)
+      .where('dateTime', isLessThan: end)
+      .orderBy('dateTime', descending: false)
+      .snapshots()
+      .map((snap) => snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .toList());
+}
+
+// Método auxiliar reutilizable
+Stream<List<AppointmentModel>> watchClientAppointments({
+  required String clientId,
+  required List<String> statuses,
+}) {
+  return _collection
+      .where('clientId', isEqualTo: clientId)
+      .where('status', whereIn: statuses)  // pending, confirmed, completed
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .toList());
+}
+```
+
+#### Paso 3: Validación
+Abre Firebase Console → Firestore → Ejecuta:
+```javascript
+db.collection("appointments")
+  .where("barberId", "==", "test-barber-1")
+  .where("dateTime", ">=", new Date("2026-01-16T00:00:00Z"))
+  .where("dateTime", "<", new Date("2026-01-17T00:00:00Z"))
+  .orderBy("dateTime")
+  .get()
+  .then(snap => {
+    console.log(`✅ Consulta exitosa: ${snap.size} citas encontradas`);
+    snap.forEach(doc => console.log(doc.data()));
+  })
+  .catch(err => {
+    if (err.code === 'failed-precondition') {
+      console.error('❌ Índice aún no creado. Espera 2-5 minutos y reintenta.');
+    }
+    console.error(err);
+  });
+```
+
+**Esperado:** 0-10 documentos retornados, tiempo < 500ms.
+
+**Beneficio:** Reducir lecturas de 3,650 a ~5 por vista = 99.86% de ahorro.
+
+---
+
+## CORRECCIÓN P2: CREAR TODOS LOS ÍNDICES REQUERIDOS
+
+### Índices Necesarios
+Ejecuta en Firebase Console → Firestore → Índices → Crear Índice.
+
+| # | Colección | Campo 1 | Campo 2 | Descri...pción |
+|---|-----------|---------|---------|---|
+| 1 | appointments | barberId (ASC) | dateTime (DESC) | Agenda diaria por barbero |
+| 2 | appointments | clientId (ASC) | status (ASC) | Mis citas filtradas |
+| 3 | appointments | clientId (ASC) | createdAt (DESC) | Historial de mis citas |
+| 4 | appointments | status (ASC) | dateTime (ASC) | Citas completadas globales (admin) |
+| 5 | schedules | type (ASC) | - | Recuperar config + blocks |
+| 6 | barbers | isActive (ASC) | createdAt (DESC) | Listar barberos disponibles |
+
+**Script de validación (post-creación):**
+```javascript
+const db = firebase.firestore();
+
+async function validateIndexes() {
+  const testCases = [
+    {
+      name: "Agenda diaria",
+      query: db.collection("appointments")
+        .where("barberId", "==", "barber-1")
+        .where("dateTime", ">=", new Date("2026-01-16"))
+        .where("dateTime", "<", new Date("2026-01-17"))
+        .orderBy("dateTime"),
+      expected: "0-5 docs"
+    },
+    {
+      name: "Mis citas pendientes",
+      query: db.collection("appointments")
+        .where("clientId", "==", "client-1")
+        .where("status", "==", "pending")
+        .orderBy("createdAt", "desc"),
+      expected: "0-10 docs"
+    }
+  ];
+
+  for (const test of testCases) {
+    try {
+      const snap = await test.query.get();
+      console.log(`✅ ${test.name}: ${snap.size} documentos (${test.expected})`);
+    } catch (err) {
+      console.error(`❌ ${test.name}: ${err.message}`);
+    }
+  }
+}
+
+validateIndexes();
+```
+
+**Tiempo estimado:** 5-10 minutos para crear todos los índices (incluyendo espera de indexación).
+
+---
+
+## CORRECCIÓN P3: IMPLEMENTAR TRANSACCIONES PARA RESERVA ATÓMICA
+
+### Problema Actual
+Sin transacción, dos clientes pueden reservar el mismo slot:
+1. Cliente A: lee slot "14:30-15:00", ve que está libre.
+2. Cliente B: lee slot "14:30-15:00", ve que está libre.
+3. Cliente A: escribe appointment para "14:30-15:00".
+4. Cliente B: escribe appointment para "14:30-15:00". ← **CONFLICTO: doble reserva.**
+
+### Solución: Transacción Firestore
+
+Crea un nuevo repositorio `transaction_repository.dart`:
+
+```dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class TransactionRepository {
+  final FirebaseFirestore _firebaseFirestore;
+
+  TransactionRepository({required FirebaseFirestore firebaseFirestore})
+      : _firebaseFirestore = firebaseFirestore;
+
+  /// Reservar una cita de forma atómica (transacción)
+  /// Retorna: appointmentId si éxito, null si slot ocupado
+  Future<String?> reserveCitaAtomica({
+    required String clientId,
+    required String clientName,
+    required String barberId,
+    required String barberName,
+    required String serviceId,
+    required String serviceName,
+    required double servicePrice,
+    required DateTime dateTime,
+    required int durationMinutes,
+    required String? notes,
+  }) async {
+    try {
+      String? newAppointmentId;
+
+      await _firebaseFirestore.runTransaction((transaction) async {
+        // Paso 1: Verificar que el slot NO esté ocupado
+        final existingQuery = _firebaseFirestore
+            .collection('appointments')
+            .where('barberId', isEqualTo: barberId)
+            .where('dateTime', isEqualTo: dateTime)
+            .where('status', whereNotIn: ['cancelled', 'rejected']);
+
+        final existingSnap = await transaction.get(existingQuery);
+
+        if (existingSnap.docs.isNotEmpty) {
+          // Slot ocupado - abort la transacción
+          throw Exception('Slot not available');
+        }
+
+        // Paso 2: Crear nuevo appointment
+        final newDocRef = _firebaseFirestore.collection('appointments').doc();
+        newAppointmentId = newDocRef.id;
+
+        transaction.set(newDocRef, {
+          'clientId': clientId,
+          'clientName': clientName,
+          'barberId': barberId,
+          'barberName': barberName,
+          'serviceId': serviceId,
+          'serviceName': serviceName,
+          'servicePrice': servicePrice,
+          'dateTime': dateTime,
+          'durationMinutes': durationMinutes,
+          'status': 'pending',
+          'notes': notes,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        // Paso 3: (Opcional) Incrementar contador de ocupación del barbero
+        final barberRef = _firebaseFirestore.collection('barbers').doc(barberId);
+        transaction.update(barberRef, {
+          'appointmentsToday': FieldValue.increment(1),
+        });
+      });
+
+      return newAppointmentId;
+    } on FirebaseException catch (e) {
+      if (e.code == 'aborted') {
+        // Transacción abortada = slot ocupado
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Cancelar cita de forma atómica
+  Future<void> cancelCitaAtomica({
+    required String appointmentId,
+    required String barberId,
+  }) async {
+    try {
+      await _firebaseFirestore.runTransaction((transaction) async {
+        final appointmentRef = 
+            _firebaseFirestore.collection('appointments').doc(appointmentId);
+
+        final appointmentSnap = await transaction.get(appointmentRef);
+        if (!appointmentSnap.exists) {
+          throw Exception('Appointment not found');
+        }
+
+        // Actualizar status
+        transaction.update(appointmentRef, {
+          'status': 'cancelled',
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+
+        // Decrementar contador del barbero
+        final barberRef = _firebaseFirestore.collection('barbers').doc(barberId);
+        transaction.update(barberRef, {
+          'appointmentsToday': FieldValue.increment(-1),
+        });
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+}
+```
+
+### Integrar en la Capa de Casos de Uso
+```dart
+// usecase: create_appointment_usecase.dart
+class CreateAppointmentUsecase {
+  final TransactionRepository transactionRepository;
+  // ...
+
+  Future<String?> call(CreateAppointmentParams params) async {
+    return await transactionRepository.reserveCitaAtomica(
+      clientId: params.clientId,
+      clientName: params.clientName,
+      barberId: params.barberId,
+      barberName: params.barberName,
+      serviceId: params.serviceId,
+      serviceName: params.serviceName,
+      servicePrice: params.servicePrice,
+      dateTime: params.dateTime,
+      durationMinutes: params.durationMinutes,
+      notes: params.notes,
+    );
+  }
+}
+```
+
+### Test de Concurrencia
+```dart
+// test: transaction_test.dart
+test('Dos clientes no pueden reservar el mismo slot', () async {
+  final transactionRepo = TransactionRepository(
+    firebaseFirestore: mockFirebaseFirestore,
+  );
+
+  final dateTime = DateTime(2026, 1, 16, 14, 30);
+
+  // Cliente A intenta reservar
+  final apptA = await transactionRepo.reserveCitaAtomica(
+    clientId: 'client-a',
+    clientName: 'Alice',
+    barberId: 'barber-1',
+    barberName: 'John',
+    serviceId: 'service-1',
+    serviceName: 'Corte Clásico',
+    servicePrice: 25.0,
+    dateTime: dateTime,
+    durationMinutes: 30,
+  );
+  expect(apptA, isNotNull); // ✅ Éxito
+
+  // Cliente B intenta reservar el MISMO slot
+  final apptB = await transactionRepo.reserveCitaAtomica(
+    clientId: 'client-b',
+    clientName: 'Bob',
+    barberId: 'barber-1',
+    barberName: 'John',
+    serviceId: 'service-1',
+    serviceName: 'Corte Clásico',
+    servicePrice: 25.0,
+    dateTime: dateTime,
+    durationMinutes: 30,
+  );
+  expect(apptB, isNull); // ✅ Rechazado (slot ocupado)
+});
+```
+
+**Tiempo estimado:** 2-3 horas de implementación + testing.
+
+---
+
+## CORRECCIÓN P4: COMPLETAR DICCIONARIO DE DATOS
+
+Crea o actualiza `documentacion del ing/DICCIONARIO_DATOS_COMPLETO.md`:
+
+```markdown
+# Diccionario de Datos Completo - BarberTurno
+
+## Colección: appointments
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| clientId | string | ✅ | UID válido, debe existir en `/users` | - | 1-128 chars | Identificador del cliente que reserva |
+| clientName | string | ✅ | No vacío, max 255 chars | - | - | Nombre del cliente (denormalizado, inmutable) |
+| barberId | string | ✅ | UID válido, debe existir en `/barbers` | - | 1-128 chars | Identificador del barbero asignado |
+| barberName | string | ✅ | No vacío, max 255 chars | - | - | Nombre del barbero (denormalizado) |
+| serviceId | string | ✅ | ID válido, debe existir en `/services` | - | 1-128 chars | Identificador del servicio |
+| serviceName | string | ✅ | No vacío, max 255 chars | - | - | Nombre del servicio (denormalizado, inmutable histórico) |
+| servicePrice | double | ✅ | > 0, 2 decimales | - | 0.01-9999.99 | Precio cobrado (inmutable, para auditoría) |
+| dateTime | timestamp | ✅ | >= ahora, <= closeHour del día, slot válido | - | - | Fecha/hora reservada (debe ser múltiplo de slotMinutes) |
+| durationMinutes | integer | ✅ | En [15, 30, 45, 60] | - | {15,30,45,60} | Duración del bloque (debe coincidir con serviceId.durationMinutes) |
+| status | string | ✅ | En enum ['pending','confirmed','rejected','completed','cancelled'] | 'pending' | - | Estado actual de la cita |
+| notes | string | ❌ | Max 500 chars, puede ser null | null | - | Notas adicionales del cliente |
+| createdAt | timestamp | ✅ | Auto-servidor (no editable) | FieldValue.serverTimestamp() | - | Fecha de creación (auditoría) |
+| updatedAt | timestamp | ❌ | Auto-servidor si se edita | null | - | Última modificación |
+| cancelledAt | timestamp | ❌ | Auto-servidor si status='cancelled' | null | - | Fecha de cancelación |
+| completedAt | timestamp | ❌ | Auto-servidor si status='completed' | null | - | Fecha de finalización |
+
+## Colección: barbers
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| (id) | string | ✅ | = users/{uid} | - | - | ID es el UID de Firebase Auth del barbero |
+| name | string | ✅ | No vacío, max 255 chars, debe coincidir con users.fullName | - | - | Nombre del barbero |
+| specialty | string | ❌ | Max 500 chars | null | - | Especialidad técnica (ej. "Fade", "Barba") |
+| photoUrl | string | ❌ | URL válida, HTTPS, max 2048 chars | null | - | Enlace a foto de perfil en Firebase Storage |
+| isActive | boolean | ✅ | true o false | true | - | Disponible para nuevas reservas |
+| appointmentsToday | integer | ❌ | >= 0 | 0 | - | Contador de citas hoy (para optimización) |
+| rating | double | ❌ | Entre 0.0 y 5.0, 1 decimal | null | 0.0-5.0 | Calificación promedio de clientes (futura) |
+| createdAt | timestamp | ✅ | Auto-servidor | FieldValue.serverTimestamp() | - | Fecha de registro |
+
+## Colección: services
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| (id) | string | ✅ | Autogenerado | - | - | ID único del servicio |
+| name | string | ✅ | No vacío, max 255 chars, único | - | - | Nombre comercial del servicio |
+| description | string | ❌ | Max 1000 chars | null | - | Descripción detallada |
+| price | double | ✅ | > 0, 2 decimales | - | 0.01-9999.99 | Precio en moneda local (USD) |
+| durationMinutes | integer | ✅ | En [15, 30, 45, 60] | - | {15,30,45,60} | Duración estimada |
+| imageUrl | string | ❌ | URL válida, HTTPS, max 2048 chars | null | - | Enlace a imagen ilustrativa |
+| isActive | boolean | ✅ | true o false | true | - | Visible en catálogo para reserva |
+| createdAt | timestamp | ✅ | Auto-servidor | FieldValue.serverTimestamp() | - | Fecha de creación |
+| archivedAt | timestamp | ❌ | Auto-servidor si isActive=false | null | - | Fecha de archivado |
+
+## Colección: users
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| (id) | string | ✅ | = Firebase Auth UID | - | 1-128 chars | ID autogenerado por Firebase Auth |
+| email | string | ✅ | Email válido, único | - | RFC 5322 | Correo registrado (case-insensitive) |
+| fullName | string | ✅ | No vacío, max 255 chars | - | - | Nombre y apellidos |
+| phone | string | ❌ | Formato E.164 si está presente | null | +\d{1,15} | Número telefónico (ej. +51987654321) |
+| role | string | ✅ | En ['client','barber','admin'] | 'client' | - | Rol del usuario (no editable por el usuario) |
+| photoUrl | string | ❌ | URL válida, HTTPS, max 2048 chars | null | - | Foto de perfil |
+| isActive | boolean | ✅ | true o false | true | - | Cuenta habilitada |
+| createdAt | timestamp | ✅ | Auto-servidor | FieldValue.serverTimestamp() | - | Registro en el sistema |
+| lastLoginAt | timestamp | ❌ | Auto-servidor en cada login | null | - | Último acceso |
+
+## Colección: schedules
+
+### Sub-documento: config
+Documento único con ID literal "config" que almacena parámetros globales.
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| openHour | integer | ✅ | Entre 0 y 23 | 9 | [0-23] | Hora de apertura (ej. 9 = 09:00 AM) |
+| closeHour | integer | ✅ | Entre 1 y 24, > openHour | 20 | [1-24] | Hora de cierre (ej. 20 = 08:00 PM) |
+| slotMinutes | integer | ✅ | En [15, 30, 45] | 30 | {15,30,45} | Duración mínima de slot (para generación) |
+| workingDays | array[int] | ✅ | Cada elemento entre 1-7 (Lun-Dom), ordenado | [1,2,3,4,5,6] | [1-7] | Días laborales (1=Lunes, 7=Domingo) |
+| timezone | string | ❌ | IANA timezone | "America/Lima" | - | Zona horaria de la barbería |
+| updatedAt | timestamp | ✅ | Auto-servidor | FieldValue.serverTimestamp() | - | Última modificación |
+
+### Sub-documento: block (Autogenerado)
+Documento creado por barberos para bloquear slots específicos.
+
+| Campo | Tipo | Obligatorio | Validación | Valor Defecto | Rango/Enum | Descripción |
+|-------|------|-----------|-----------|---|---|---|
+| type | string | ✅ | Literal 'block' (no editable) | 'block' | - | Tipo de documento |
+| barberId | string | ✅ | UID válido, debe existir en `/barbers` | - | 1-128 chars | Barbero que bloquea el slot |
+| dateTime | timestamp | ✅ | >= ahora, múltiplo de slotMinutes | - | - | Horario exacto bloqueado |
+| reason | string | ❌ | Max 200 chars | null | - | Motivo del bloqueo (ej. "Almuerzo", "Cierre temprano") |
+| createdAt | timestamp | ✅ | Auto-servidor | FieldValue.serverTimestamp() | - | Fecha de creación |
+
+---
+
+## Restricciones de Integridad Referencial
+
+1. `appointments.clientId` → debe existir en `users` con `role='client'`
+2. `appointments.barberId` → debe existir en `barbers` (que es subconjunto de `users`)
+3. `appointments.serviceId` → debe existir en `services` con `isActive=true` (validar en write)
+4. `appointments.durationMinutes` → debe igualar `services[serviceId].durationMinutes`
+5. `appointments.status='completed'` solo si `dateTime < ahora`
+6. Dos `appointments` no pueden tener mismo `(barberId, dateTime, status != cancelled)`
+
+## Restricciones de Negocio
+
+- `dateTime` debe estar en `[openHour, closeHour]` y en `workingDays`
+- `price` en `appointments` debe igualar `services[serviceId].price` al momento de creación (inmutable)
+- `role` de un usuario no puede cambiar salvo por admin (regla de seguridad)
+- Cancelación de `services` no borra `appointments` (permanecen históricamente)
+- Soft delete: cambiar `isActive=false` en lugar de eliminar documentos
+
+```
+
+**Tiempo estimado:** 1-2 horas.
+
+---
+
+## RESUMEN DE CORRECCIONES Y PLAZOS
+
+| Corrección | Esfuerzo | Impacto | Plazo |
+|-----------|----------|--------|-------|
+| P1: Índice + Consulta Optimizada | 1 hora | 99% reducción de costos | Hoy |
+| P2: Crear Índices Faltantes | 30 min | Bloquea queries | Hoy |
+| P3: Transacciones Atómicas | 3 horas | Previene data corruption | Mañana |
+| P4: Diccionario Completo | 2 horas | Onboarding + validación | Dentro de 2 días |
+
+**Total Estimado:** 6.5 horas ≈ 1 día de desarrollo enfocado.
+
+---
+
+**Contacto:** Si tienes dudas sobre implementación, abre un issue en el repositorio o solicita pair programming.

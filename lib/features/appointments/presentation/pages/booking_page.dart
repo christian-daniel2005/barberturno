@@ -122,6 +122,8 @@ class _BookingPageState extends State<BookingPage> {
       dateTime: _slot!,
       durationMinutes: _service!.durationMinutes,
       status: AppConstants.appointmentPending,
+      branchId: _branch?.id,
+      branchName: _branch?.name,
       createdAt: DateTime.now(),
     );
     try {

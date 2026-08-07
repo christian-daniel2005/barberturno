@@ -68,6 +68,8 @@ class AdminAppointmentsPage extends StatelessWidget {
                     const SizedBox(height: 10),
                     _row(Icons.person, 'Cliente: ${a.clientName}'),
                     _row(Icons.content_cut, 'Barbero: ${a.barberName}'),
+                    if (a.branchName != null)
+                      _row(Icons.store, 'Sede: ${a.branchName}'),
                     _row(Icons.calendar_today, dateLabel),
                     _row(Icons.payments,
                         'S/ ${a.servicePrice.toStringAsFixed(2)}'),

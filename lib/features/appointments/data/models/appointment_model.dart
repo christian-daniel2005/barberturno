@@ -13,6 +13,8 @@ class AppointmentModel {
   final int durationMinutes;
   final String status; // pending, confirmed, rejected, completed, cancelled
   final String? notes;
+  final String? branchId;
+  final String? branchName;
   final DateTime createdAt;
 
   AppointmentModel({
@@ -28,6 +30,8 @@ class AppointmentModel {
     required this.durationMinutes,
     required this.status,
     this.notes,
+    this.branchId,
+    this.branchName,
     required this.createdAt,
   });
 
@@ -42,12 +46,21 @@ class AppointmentModel {
       serviceId: data['serviceId'] ?? '',
       serviceName: data['serviceName'] ?? '',
       servicePrice: (data['servicePrice'] ?? 0).toDouble(),
-      dateTime: (data['dateTime'] as Timestamp).toDate(),
+      dateTime: _parseTimestamp(data['dateTime']),
       durationMinutes: data['durationMinutes'] ?? 30,
       status: data['status'] ?? 'pending',
       notes: data['notes'],
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      branchId: data['branchId'],
+      branchName: data['branchName'],
+      createdAt: _parseTimestamp(data['createdAt']),
     );
+  }
+
+  static DateTime _parseTimestamp(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+    if (value is DateTime) return value;
+    return DateTime.now();
   }
 
   Map<String, dynamic> toFirestore() {
@@ -63,6 +76,8 @@ class AppointmentModel {
       'durationMinutes': durationMinutes,
       'status': status,
       'notes': notes,
+      'branchId': branchId,
+      'branchName': branchName,
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -81,6 +96,8 @@ class AppointmentModel {
       durationMinutes: durationMinutes,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      branchId: branchId,
+      branchName: branchName,
       createdAt: createdAt,
     );
   }
