@@ -36,6 +36,13 @@ class AppRouter {
 
   // Rutas públicas accesibles solo por usuarios NO autenticados.
   static final _authRoutes = ['/login', '/register'];
+  static final _clientRoutes = [
+    '/home',
+    '/services',
+    '/booking',
+    '/my-appointments',
+    '/loyalty',
+  ];
 
   /// Retorna la ruta inicial de inicio según el rol guardado en Firestore.
   static String homeForRole(String role) {
@@ -72,6 +79,10 @@ class AppRouter {
       // e intenta ir a /login o /register, lo redirigimos a la pantalla
       // de inicio correspondiente a su rol para que no tenga que volver a loguearse.
       if (isAuthRoute) {
+        return homeForRole(authState.user.role);
+      }
+
+      if (!_isRouteAllowedForRole(state.matchedLocation, authState.user.role)) {
         return homeForRole(authState.user.role);
       }
 
@@ -137,4 +148,16 @@ class AppRouter {
           builder: (_, __) => const BusinessIntelligencePage()),
     ],
   );
+
+  static bool _isRouteAllowedForRole(String location, String role) {
+    if (role == 'admin') {
+      return location.startsWith('/admin');
+    }
+
+    if (role == 'barber') {
+      return location == '/barber/agenda';
+    }
+
+    return _clientRoutes.contains(location);
+  }
 }

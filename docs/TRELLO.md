@@ -126,3 +126,8 @@ Crear estas etiquetas de colores:
 
 - Cuando una tarjeta se mueve a "Completado", agregar fecha de finalizacion
 - Cuando se crea una tarjeta en "Bugs", asignar etiqueta morada automaticamente
+# Aclaración para la defensa
+
+- Este archivo debe tratarse como evidencia de planificación y seguimiento, no como prueba de que todo lo listado terminó implementado.
+- Para la exposición es útil porque muestra intención, alcance y priorización, pero el estado real del sistema debe validarse con el código y con las pantallas que hoy sí están funcionando.
+- Si un punto del tablero ya fue superado o cambió de diseño, la versión vigente del sistema manda por encima del tablero histórico.

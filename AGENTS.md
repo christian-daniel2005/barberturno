@@ -7,7 +7,7 @@ App movil de gestion de citas para barberias independientes. Permite a clientes 
 - **Framework**: Flutter 3.x (Dart)
 - **Base de datos**: Cloud Firestore (Firebase)
 - **Autenticacion**: Firebase Authentication (email/password)
-- **Notificaciones**: Firebase Cloud Messaging
+- **Notificaciones**: actualizaciones in-app con Firestore streams (push/FCM pendiente)
 - **State Management**: flutter_bloc (patron BLoC)
 - **Navegacion**: go_router
 - **Inyeccion de dependencias**: get_it
@@ -88,22 +88,19 @@ Objetivo: resolver la gestion informal de citas en barberias independientes. Cad
 1. Autenticacion de usuarios           [HECHO]
 2. Gestion de reservas                 [HECHO]
 3. Motor de disponibilidad de horarios [HECHO - availability_engine.dart]
-4. Notificaciones de confirmacion      [HECHO - in-app en tiempo real]
+4. Notificaciones de confirmacion      [HECHO - in-app en tiempo real; push/FCM pendiente]
 5. Base de datos centralizada          [HECHO - Firestore]
 
 ### Decision tecnica: notificaciones (V1)
 Las "notificaciones de confirmacion" de la V1 se resuelven con actualizacion
 en tiempo real dentro de la app (Firestore streams): al reservar se muestra
 aviso de exito y el estado de la cita cambia solo (Pendiente -> Confirmada)
-en "Mis citas". No se usan notificaciones push porque:
-- Push entre dispositivos (barbero -> cliente) requiere Firebase Cloud
-  Messaging + Cloud Functions, que exigen el plan Blaze (de pago).
-- Las notificaciones locales NO cruzan dispositivos, asi que no resuelven
-  el caso de uso real (avisar al cliente cuando el barbero confirma).
-El documento del MVP ubica los "recordatorios automaticos" en la V2; las
-push reales se implementaran ahi (FCM + Cloud Function al cambiar estado).
+en "Mis citas". No se usan notificaciones push/FCM en esta version; la
+confirmacion del estado se refleja por streams de Firestore sin depender de
+servicios externos de mensajeria. Los recordatorios automaticos y
+notificaciones externas siguen siendo una fase posterior.
 
-### MVP v1: COMPLETO (20/20 funciones, notificaciones via in-app real-time)
+### MVP v1: COMPLETO (20/20 funciones, notificaciones in-app en tiempo real)
 
 ### MVP v2: COMPLETO (4/4 funciones)
 1. Historial de Clientes (pestaña historial, filtro por mes y resumen de consumo) [HECHO]
@@ -114,7 +111,7 @@ push reales se implementaran ahi (FCM + Cloud Function al cambiar estado).
 ### MVP v3: COMPLETO (4/4 módulos)
 1. Múltiples Sucursales (CRUD de sedes por Admin, selección por Cliente al reservar) [HECHO]
 2. Promociones y Cupones de Descuento (CRUD de cupones, validación y aplicación de descuentos en la reserva) [HECHO]
-3. Motor de Inteligencia de Negocio & AI (Recomendaciones predictivas y Smart Insights basados en Firestore) [HECHO]
+3. Motor de Inteligencia de Negocio (Recomendaciones basadas en patrones de uso y Smart Insights calculados desde Firestore) [HECHO]
 4. Integración de Descuentos Dinámicos en la Reserva [HECHO]
 
 ## Notas
@@ -122,3 +119,10 @@ push reales se implementaran ahi (FCM + Cloud Function al cambiar estado).
 - Equipo de 1-2 personas
 - Priorizar seguridad y buenas practicas
 - Usar Firestore Security Rules siempre
+# Estado real para defensa
+
+- El sistema sí cubre el flujo principal de cliente, barbero y admin.
+- La fidelidad sí está visible en la UI, pero el canje/redención automática todavía no está cerrada como un circuito transaccional completo.
+- Los reportes y la inteligencia de negocio son operativos/descriptivos; no conviene venderlos como BI avanzado completo.
+- Las notificaciones push/FCM no están implementadas como capa real; la app trabaja con estado/streams de Firestore.
+- Para la exposición, la forma más segura de describir el proyecto es: "MVP funcional con módulos avanzados parciales".

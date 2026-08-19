@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/appointment_model.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../loyalty/data/repositories/loyalty_repository.dart';
 
 class AppointmentRepository {
   final FirebaseFirestore _firestore;
@@ -17,7 +16,7 @@ class AppointmentRepository {
     final docId =
         '${appointment.barberId}_${appointment.dateTime.millisecondsSinceEpoch}';
     final docRef = _collection.doc(docId);
-    final slotRef = _firestore.collection('busy_slots').doc(docId);
+    final busySlotRef = _firestore.collection('busy_slots').doc(docId);
 
     await _firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(docRef);
@@ -31,9 +30,9 @@ class AppointmentRepository {
         }
       }
       transaction.set(docRef, appointment.toFirestore());
-
-      // Escribir el documento anónimo en busy_slots para el cálculo de disponibilidad
-      transaction.set(slotRef, {
+      transaction.set(busySlotRef, {
+        'appointmentId': docId,
+        'clientId': appointment.clientId,
         'barberId': appointment.barberId,
         'dateTime': Timestamp.fromDate(appointment.dateTime),
         'durationMinutes': appointment.durationMinutes,
@@ -41,7 +40,18 @@ class AppointmentRepository {
     });
   }
 
-  Future<void> updateStatus(String id, String status, {LoyaltyRepository? loyaltyRepo}) async {
+  Future<void> updateStatus(String id, String status) async {
+    final currentSnap = await _collection.doc(id).get();
+    if (!currentSnap.exists) {
+      throw Exception('La cita no existe.');
+    }
+    final currentData = currentSnap.data() as Map<String, dynamic>;
+    final currentStatus = currentData['status'] as String?;
+
+    if (currentStatus == status) {
+      return;
+    }
+
     if (status == AppConstants.appointmentCancelled ||
         status == AppConstants.appointmentRejected) {
       final batch = _firestore.batch();
@@ -51,29 +61,39 @@ class AppointmentRepository {
     }
 
     if (status == AppConstants.appointmentCompleted) {
-      if (loyaltyRepo != null) {
-        final docSnap = await _collection.doc(id).get();
-        if (docSnap.exists) {
-          final data = docSnap.data() as Map<String, dynamic>;
-          final clientId = data['clientId'] as String;
-          final price = (data['servicePrice'] as num).toDouble();
-          final serviceName = data['serviceName'] as String;
-          final points = (price * AppConstants.pointsPerSol).round();
-
-          await loyaltyRepo.addPoints(
-            uid: clientId,
-            points: points,
-            reason: 'Cita completada: $serviceName',
-            appointmentId: id,
-          );
-        }
-      }
-
       // Al completar, la cita ya ocupó su lugar y liberamos el slot ocupado
       // para que ese horario vuelva a aparecer como disponible.
+      final clientId = currentData['clientId'] as String? ?? '';
+      final serviceName = currentData['serviceName'] as String? ?? '';
+      final userRef =
+          _firestore.collection(AppConstants.usersCollection).doc(clientId);
+      final logRef = userRef.collection('points_log').doc(id);
       final batch = _firestore.batch();
-      batch.update(_collection.doc(id), {'status': status});
+      batch.update(_collection.doc(id), {
+        'status': status,
+        'pointsAwarded': AppConstants.pointsPerCompletedService,
+        'completedAt': Timestamp.fromDate(DateTime.now()),
+      });
       batch.delete(_firestore.collection('busy_slots').doc(id));
+
+      if (clientId.isNotEmpty) {
+        batch.set(
+          userRef,
+          {
+            'totalPoints':
+                FieldValue.increment(AppConstants.pointsPerCompletedService),
+          },
+          SetOptions(merge: true),
+        );
+        batch.set(logRef, {
+          'pointsEarned': AppConstants.pointsPerCompletedService,
+          'reason': 'Cita completada: $serviceName',
+          'appointmentId': id,
+          'entryType': 'earned',
+          'createdAt': Timestamp.fromDate(DateTime.now()),
+        });
+      }
+
       return batch.commit();
     }
 
@@ -81,17 +101,14 @@ class AppointmentRepository {
   }
 
   /// Citas de un cliente (más recientes primero).
-  /// Filtro de igualdad únicamente; el orden se hace en el cliente
-  /// para evitar índices compuestos en Firestore.
+  /// Firestore hace el ordenamiento para evitar trabajo extra en el cliente.
   Stream<List<AppointmentModel>> watchClientAppointments(String clientId) {
-    return _collection
-        .where('clientId', isEqualTo: clientId)
-        .snapshots()
-        .map((snap) {
-      final list =
-          snap.docs.map((d) => AppointmentModel.fromFirestore(d)).toList();
-      list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
-      return list;
+    return _collection.where('clientId', isEqualTo: clientId).snapshots().map((snap) {
+      final items = snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .toList();
+      items.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+      return items;
     });
   }
 
@@ -120,29 +137,27 @@ class AppointmentRepository {
   }) {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
-    // Igualdad simple (barberId) + filtro del día y orden en el cliente
-    // para no requerir un índice compuesto en Firestore.
     return _collection
         .where('barberId', isEqualTo: barberId)
         .snapshots()
         .map((snap) {
-      final list = snap.docs
+      final items = snap.docs
           .map((d) => AppointmentModel.fromFirestore(d))
-          .where((a) =>
-              !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
-          .toList()
-        ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
-      return list;
+          .where((a) => !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
+          .toList();
+      items.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return items;
     });
   }
 
   /// Todas las citas (panel admin), más recientes primero.
   Stream<List<AppointmentModel>> watchAllAppointments() {
-    return _collection.snapshots().map((snap) {
-      final list =
-          snap.docs.map((d) => AppointmentModel.fromFirestore(d)).toList();
-      list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
-      return list;
+    return _collection.orderBy('dateTime', descending: true).snapshots().map((snap) {
+      final items = snap.docs
+          .map((d) => AppointmentModel.fromFirestore(d))
+          .toList();
+      items.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+      return items;
     });
   }
 
@@ -155,13 +170,10 @@ class AppointmentRepository {
   }) async {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
-    // Consultamos solo por igualdad (barberId) y filtramos el rango del día
-    // en el cliente para no depender de un índice compuesto en Firestore.
     final snap = await _firestore
         .collection('busy_slots')
         .where('barberId', isEqualTo: barberId)
         .get();
-
     final slots = <({DateTime start, int durationMinutes})>[];
     for (final d in snap.docs) {
       final data = d.data();
@@ -169,11 +181,10 @@ class AppointmentRepository {
       if (ts is! Timestamp) continue;
       final dt = ts.toDate();
       if (dt.isBefore(start) || !dt.isBefore(end)) continue;
-      slots.add((
-        start: dt,
-        durationMinutes: data['durationMinutes'] as int,
-      ));
+      final durationMinutes = (data['durationMinutes'] as num?)?.toInt() ?? 30;
+      slots.add((start: dt, durationMinutes: durationMinutes));
     }
+    slots.sort((a, b) => a.start.compareTo(b.start));
     return slots;
   }
 }

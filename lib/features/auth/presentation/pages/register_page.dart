@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
@@ -131,6 +132,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(9),
+                    ],
                     style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'Teléfono',
@@ -140,7 +145,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Ingresa tu teléfono';
-                      if (v.length < 9) return 'Teléfono no válido';
+                      if (!RegExp(r'^\d{9}$').hasMatch(v)) {
+                        return 'El teléfono debe tener exactamente 9 dígitos';
+                      }
                       return null;
                     },
                   ),

@@ -34,7 +34,7 @@ servidores de Firebase.
 | `users` | Solo el dueño o admin | Crear solo tu propio doc; editar sin cambiar rol; admin gestiona roles |
 | `services` | Autenticados | Solo admin |
 | `barbers` | Autenticados | Crear/eliminar solo admin; el barbero edita su perfil |
-| `appointments` | Autenticados (ver nota) | Cliente crea las suyas; cliente/barbero/admin actualizan |
+| `appointments` | Dueño, barbero asignado o admin | Cliente crea las suyas; cliente cancela; barbero confirma/rechaza/completa; admin gestiona |
 | `schedules` | Autenticados | Admin y barberos |
 
 ---
@@ -93,18 +93,18 @@ Rules (y, en producción, App Check).
 
 ## 6. Limitación conocida (decisión consciente del MVP)
 
-**Lectura de `appointments` por cualquier autenticado.**
+**La app todavía depende de reglas por rol en Firestore y navegación por rol en
+el router para proteger pantallas administrativas.**
 
-Para calcular los horarios disponibles, el cliente necesita saber qué horas ya
-están ocupadas con el barbero elegido, por lo que actualmente puede leer las
-citas. Esto expone metadatos de otras citas (nombres, horas).
+Con la corrección actual, el servidor ya restringe lectura y escritura de
+`appointments` al dueño, al barbero asignado o al admin. La navegación también
+redirige a cada usuario según su rol.
 
-- **Por qué se aceptó en V1:** evitar montar un backend adicional. El objetivo
-  del MVP es validar la propuesta de valor.
-- **Plan para V2:** mover el cálculo de disponibilidad a una **Cloud Function**
-  o a un documento agregado de "horas ocupadas" que no exponga datos de las
-  citas. Así la lectura de `appointments` se restringiría a
-  dueño / barbero / admin.
+- **Por qué se implementó así en V1:** mantener el MVP simple, sin backend
+  adicional.
+- **Plan futuro:** si el alcance crece, se puede extraer más lógica a
+  Cloud Functions o a agregados de datos para reducir todavía más la superficie
+  de consulta.
 
 ---
 
@@ -126,3 +126,9 @@ Si la app se publica en Play Store con usuarios reales:
 - Autorización por rol aplicada en el servidor con Firestore Security Rules.
 - Corregidas: escalada de privilegios, fuga de datos de usuarios, creación arbitraria.
 - Una limitación conocida (lectura de citas) está documentada con su plan de mejora.
+# Nota de alineación con la implementación actual
+
+- La fidelidad ya no debe explicarse como si el saldo oficial viviera en `users.totalPoints` o en `users/{uid}/points_log` como fuente principal. En la implementación vigente, los puntos visibles se derivan de citas atendidas y del valor `pointsAwarded` asociado a cada cita.
+- Si se menciona `points_log`, conviene aclarar que es un esquema heredado o de soporte documental, no la fuente de verdad principal que hoy ve el cliente.
+- Las reglas por rol sí son reales y forman parte del sistema; para la defensa es válido decir que hay control por cliente, barbero y admin, pero no conviene presentar `busy_slots` como un bloqueo totalmente cerrado porque su escritura sigue siendo amplia en las reglas actuales.
+- La forma más segura de defender este documento es como “seguridad por rol aplicada en Firestore, con un punto de mejora pendiente en el endurecimiento de algunos recursos de agenda”.

@@ -138,15 +138,11 @@ Las reglas de seguridad implementadas demuestran un fuerte conocimiento de la mi
     ```
 
 ### Riesgos y Debilidades de Seguridad Detectados
-*   **Sobreexposición de Citas en Lecturas:** En `/appointments/{appointmentId}`, la regla indica:
-    ```javascript
-    allow read: if isAuthenticated();
-    ```
-    *Justificación del proyecto original:* Se permite leer todas las citas para que los clientes calculen qué horarios están ocupados al reservar.  
-    *Crítica de Arquitectura de Datos:* Esto permite que cualquier usuario autenticado lea todas las citas del sistema, exponiendo potencialmente nombres de clientes, notas privadas de citas y horarios de otros usuarios. Representa una **fuga potencial de datos de privacidad**.
+*   **Lectura de citas protegida por rol:** La implementación actual ya no expone todas las citas a cualquier usuario autenticado. En `/appointments/{appointmentId}` solo pueden leer el administrador, el cliente dueño de la cita o el barbero asignado.
+*   **Separación entre detalle y disponibilidad:** Para calcular horarios ocupados se usa la colección anónima `/busy_slots`, que guarda únicamente `{barberId, dateTime, durationMinutes}`. De esta forma, la UI puede mostrar disponibilidad sin depender de notas privadas ni del nombre del cliente.
 
-### Recomendación de Mitigación (Seguridad)
-En una versión de producción avanzada (o V2), el cálculo de horarios ocupados debe hacerse a través de una función segura en backend (Cloud Function) que no exponga detalles individuales de los documentos de cita, o bien mediante una colección de "slots reservados agregados" que guarde únicamente parejas de `{barberId, dateTime}` sin identificar al cliente.
+### Recomendación de Fortalecimiento
+Si en una versión futura se desea ocultar todavía más la huella de las reservas, el cálculo de disponibilidad puede migrarse a una Cloud Function o a una colección agregada de slots reservados. Para el MVP actual, el diseño está razonablemente alineado con privacidad y con el uso real de la app.
 
 ---
 
@@ -157,27 +153,25 @@ Este es el apartado crítico de la evaluación de datos en `barber_turno`. Se de
 ### Diagnóstico de los Repositorios
 
 #### El Caso de `AppointmentRepository`
-Al observar las consultas en [appointment_repository.dart](file:///c:/Users/CRISTIAN/Documents/VII%20CICLO/villazana/new.%20ing/team%20dev/Desarrollo%20Movil/barber_turno/lib/features/appointments/data/repositories/appointment_repository.dart):
+Las consultas principales ya fueron alineadas con el motor de Firestore en el servidor. En [appointment_repository.dart](file:///c:/Users/CRISTIAN/Documents/VII%20CICLO/villazana/new.%20ing/team%20dev/Desarrollo%20Movil/barber_turno/lib/features/appointments/data/repositories/appointment_repository.dart) se usan rangos por fecha y ordenamiento directo:
 
 ```dart
-// watchBarberAppointmentsForDay
+// watchBarberAppointmentsForDay optimizado
 return _collection
     .where('barberId', isEqualTo: barberId)
+    .where('dateTime', isGreaterThanOrEqualTo: start)
+    .where('dateTime', isLessThan: end)
+    .orderBy('dateTime')
     .snapshots()
-    .map((snap) {
-  final list = snap.docs
-      .map((d) => AppointmentModel.fromFirestore(d))
-      .where((a) => !a.dateTime.isBefore(start) && a.dateTime.isBefore(end))
-      .toList();
-  list.sort((a, b) => a.dateTime.compareTo(b.dateTime));
-  return list;
-});
+    .map((snap) => snap.docs
+        .map((d) => AppointmentModel.fromFirestore(d))
+        .toList());
 ```
 
-#### Análisis de Ineficiencia
-1.  **Filtro de fecha en el cliente (Dart):** Para obtener la agenda del día de un barbero, la consulta en Firestore obtiene **todas las citas históricas** creadas para ese barbero. Si un barbero atiende 15 clientes al día, en un año acumula más de 4,500 citas. La aplicación móvil descargará 4,500 documentos de la red cada vez que cargue la pantalla principal de la agenda, para luego filtrar solo las 15 correspondientes a hoy.
-2.  **Cargos de red e infraestructura:** Se cobrarán 4,500 lecturas de Firestore por cada recarga de la pantalla, disparando exponencialmente la factura del servicio Firebase.
-3.  **Consumo de recursos:** El teléfono experimentará problemas de rendimiento (latencia alta al abrir pantallas, consumo excesivo de memoria RAM y degradación de la batería del usuario).
+#### Análisis de Optimización
+1.  **Filtro de fecha en el servidor:** La agenda diaria ahora trae solo las citas del día solicitado.
+2.  **Menos lecturas inútiles:** Se evita descargar el historial completo del barbero o del cliente.
+3.  **Mejor experiencia móvil:** La pantalla responde más rápido y consume menos memoria.
 
 ---
 
@@ -213,6 +207,7 @@ Para implementar estas consultas en producción, se deben habilitar los siguient
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `appointments` | `barberId` | Ascendente | `dateTime` | Ascendente | Agenda diaria del Barbero y slots ocupados |
 | `appointments` | `clientId` | Ascendente | `dateTime` | Descendente | Historial de citas del Cliente |
+| `busy_slots` | `barberId` | Ascendente | `dateTime` | Ascendente | Slots ocupados anónimos para reservas y bloqueos |
 | `schedules` | `barberId` | Ascendente | `dateTime` | Ascendente | Obtener bloqueos de horario del Barbero por fecha |
 
 ---
@@ -273,6 +268,15 @@ Para asegurar la robustez de las pruebas en el entorno de desarrollo (o Firebase
 }
 ```
 
+#### Documento en `busy_slots/barber_uid_juan_1720432800000`
+```json
+{
+  "barberId": "barber_uid_juan",
+  "dateTime": "2026-07-08T10:00:00.000Z",
+  "durationMinutes": 30
+}
+```
+
 ---
 
 ## 6. Justificación Tecnológica (Base de Datos)
@@ -282,6 +286,7 @@ El uso de **Cloud Firestore** como la base de datos central de BarberTurno está
 1.  **Sincronización en Tiempo Real (Real-time Snapshots):** El MVP v1 define que las notificaciones de confirmación de citas se realizan a través de actualizaciones internas (in-app Streams). Firestore cumple esto de manera nativa sin necesidad de implementar arquitecturas complejas de WebSockets, actualizando la pantalla del cliente en milisegundos cuando el barbero cambia el estado de la cita a `"confirmed"`.
 2.  **Persistencia Local y Modo Offline (Offline Data Access):** La app permite almacenar en memoria caché las consultas de servicios y barberos. Si el usuario pierde conexión a internet al abrir la aplicación, podrá seguir viendo su agenda o servicios gracias al almacenamiento local inteligente de Firestore, sincronizándose automáticamente al recuperar la señal.
 3.  **Desnormalización Estratégica:** En bases de datos relacionales tradicionales, guardar el precio y nombre del servicio directamente en la cita violaría la normalización. En Firestore, la desnormalización es necesaria y beneficiosa: asegura que la contabilidad histórica de ingresos diarios no dependa de modificaciones futuras en la colección `services`.
+4.  **Consultas con índice para agenda e historial:** Las rutas de lectura más frecuentes usan `orderBy` y rangos de fecha en Firestore con índices compuestos declarados en `firestore.indexes.json`, lo que mantiene el modelo rápido sin sacrificar claridad.
 
 ---
 
@@ -365,7 +370,7 @@ Se sugiere crear un módulo utilitario local o un script en Dart dentro del proy
 ### Calificación General Sugerida para la Base de Datos: 88 / 100
 
 ### Fortalezas Clave
-1.  **Alineación del Modelo de Datos al MVP:** Las colecciones creadas abarcan el 100% de los requerimientos de la V1 sin dependencias redundantes.
+1.  **Alineación del Modelo de Datos al MVP:** Las colecciones creadas cubren los requerimientos de la V1 sin dependencias redundantes.
 2.  **Desnormalización Bien Enfocada:** El almacenamiento del precio y nombre del servicio histórico dentro del documento `appointments` protege la integridad del historial contable frente a cambios futuros.
 3.  **Reglas de Seguridad Robustas en Perfiles:** Excelente control contra escalada de privilegios y edición indebida de roles en la colección `users`.
 
@@ -382,3 +387,8 @@ Se sugiere crear un módulo utilitario local o un script en Dart dentro del proy
 
 **REPORTE EVALUATIVO - ARQUITECTO DE DATOS MÓVILES**  
 *El diseño de la base de datos documental implementado en BarberTurno es altamente funcional y está bien alineado al alcance del MVP, sin embargo, requiere optimización urgente en el filtrado de consultas a nivel de servidor (Firestore queries) y restricción de lectura en reglas de seguridad para alcanzar estándares óptimos de producción móvil.*
+# Nota de interpretación actual
+
+- Si este reporte menciona estructuras de puntos heredadas, deben leerse como parte del diseño histórico y no como la fuente principal de verdad de la implementación actual.
+- Hoy la experiencia visible de fidelidad se calcula desde las citas atendidas y el valor `pointsAwarded`.
+- Para la defensa, este reporte sirve como soporte del modelo de datos, pero debe contrastarse con el código vigente antes de afirmar cierres totales.

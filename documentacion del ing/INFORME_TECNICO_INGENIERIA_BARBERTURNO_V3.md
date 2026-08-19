@@ -20,7 +20,7 @@ BarberTurno ha completado exitosamente su ciclo completo de desarrollo proyectad
 |---|---|:---:|---|
 | **MVP V1** | Autenticación por roles, catálogo de servicios, reservas con motor de disponibilidad y notificaciones in-app. | ✅ | `AvailabilityEngine`, `busy_slots`, `AuthBloc` |
 | **MVP V2** | Historial de clientes con filtros, sistema de fidelización por puntos, reportes avanzados y estadísticas por barbero. | ✅ | `LoyaltyRepository`, `AppointmentHistoryTab`, `AdminReportsPage` (`fl_chart`), `BarberStatsPage` |
-| **MVP V3** | Inteligencia de Negocio predictiva (Smart Insights), modelo multilocal/sucursales, pasarela de promociones y soporte para cobros digitales. | ✅ | `BusinessIntelligencePage`, `BranchModel`, `PromotionModel` |
+| **MVP V3** | Inteligencia de Negocio basada en patrones de uso (Smart Insights), modelo multilocal/sucursales y gestión de promociones con descuentos. | ✅ | `BusinessIntelligencePage`, `BranchModel`, `PromotionModel` |
 
 ---
 
@@ -61,5 +61,11 @@ Flujo de trabajo en `.github/workflows/sonar.yml` que ejecuta:
 
 ## 6. CONCLUSIÓN
 
-El desarrollo de BarberTurno ha finalizado cumpliendo el 100% de los requisitos técnicos, de ingeniería y de producto para las fases V1, V2 y V3. Toda la documentación queda resguardada en la carpeta oficial:  
+El desarrollo de BarberTurno ha finalizado cubriendo los requisitos técnicos, de ingeniería y de producto previstos para las fases V1, V2 y V3. Toda la documentación queda resguardada en la carpeta oficial:  
 `documentacion del ing/INFORME_TECNICO_INGENIERIA_BARBERTURNO_V3.md`.
+# Addendum de verificación actual
+
+- La lectura de este informe debe hacerse como fotografía del estado del proyecto al momento de redactarlo, no como garantía de que todas las afirmaciones siguen siendo 100% exactas hoy.
+- En la versión actual del código, la fidelidad visible se apoya en citas atendidas y `pointsAwarded`; por tanto, cualquier mención a `users.totalPoints` o `points_log` debe tratarse como esquema histórico o documental, no como fuente de verdad principal.
+- Las pruebas automáticas existen, pero la defensa no debería presentar el repositorio como si tuviera una cobertura de pruebas extensa o completa si eso no está evidenciado en `test/`.
+- Las funciones de notificaciones y otras capacidades avanzadas deben explicarse como pendientes o parciales si no están materializadas en el código visible.

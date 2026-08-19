@@ -25,8 +25,12 @@ class AppConstants {
   static const String appointmentCancelled = 'cancelled';
 
   // Configuración de fidelización
-  static const double pointsPerSol = 1.0; // 1 punto por cada S/ 1.00 invertido
+  static const int pointsPerCompletedService = 20; // 20 puntos por cada servicio atendido
+  static const int pointsNeededForFreeHaircut = 100; // 5 servicios = 100 puntos = 1 corte gratis
   static const String rewardsCollection = 'rewards';
+  static const String pointsLogCollection = 'points_log';
+  static const String pointsEntryEarned = 'earned';
+  static const String pointsEntryRedeemed = 'redeemed';
 
   // Configuración de horarios
   static const int defaultOpenHour = 9; // 9:00 AM

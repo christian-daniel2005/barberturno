@@ -43,6 +43,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
     required String phone,
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
+    final normalizedPhone = _normalizePhone(phone);
     final credential = await _auth.createUserWithEmailAndPassword(
       email: normalizedEmail,
       password: password,
@@ -51,7 +52,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
       uid: credential.user!.uid,
       email: normalizedEmail,
       fullName: fullName,
-      phone: phone,
+      phone: normalizedPhone,
       role: AppConstants.roleClient,
       createdAt: DateTime.now(),
     );
@@ -88,5 +89,16 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
       if (!doc.exists) return null;
       return UserModel.fromFirestore(doc);
     });
+  }
+
+  String _normalizePhone(String phone) {
+    final digitsOnly = phone.replaceAll(RegExp(r'\D'), '');
+    if (!RegExp(r'^\d{9}$').hasMatch(digitsOnly)) {
+      throw FirebaseAuthException(
+        code: 'invalid-phone-number',
+        message: 'El teléfono debe tener exactamente 9 dígitos.',
+      );
+    }
+    return digitsOnly;
   }
 }

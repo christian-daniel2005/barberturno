@@ -18,7 +18,7 @@ class BarberStatsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Estadísticas de Barberos'),
+        title: const Text('Estadísticas de Personal'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/admin'),
@@ -34,7 +34,7 @@ class BarberStatsPage extends StatelessWidget {
           final barbers = barberSnap.data!;
           if (barbers.isEmpty) {
             return Center(
-              child: Text('No hay barberos registrados',
+              child: Text('No hay personal registrado',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
             );
           }

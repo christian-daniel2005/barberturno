@@ -34,7 +34,7 @@
 *   **Optimización de Costos (Índices):** Para que Firebase no nos cobre miles de lecturas innecesarias, la agenda del barbero no descarga todas las citas históricas. Creamos un **Índice Compuesto** (`barberId` + `dateTime`) para que el motor en la nube filtre y mande al celular *solo* las 15 citas del día actual.
 
 ## 5. CONCLUSIÓN Y DEFENSA
-**"En conclusión, el modelo propuesto no solo cumple el 100% de los requerimientos del MVP, sino que aplica estándares de industria móvil: es tolerante a fallos de red, protege la privacidad de los usuarios y está optimizado en costos de nube."**
+**"En conclusión, el modelo propuesto cubre los requerimientos del MVP y aplica estándares de industria móvil: es tolerante a fallos de red, protege la privacidad de los usuarios y está optimizado en costos de nube."**
 
 ---
 

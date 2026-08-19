@@ -14,7 +14,7 @@ class BusinessIntelligencePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inteligencia de Negocio & AI'),
+        title: const Text('Inteligencia de Negocio'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/admin'),
@@ -50,7 +50,7 @@ class BusinessIntelligencePage extends StatelessWidget {
                       children: [
                         Icon(Icons.psychology, color: Colors.amber, size: 28),
                         SizedBox(width: 10),
-                        Text('Motor Predictivo de Citas',
+                        Text('Motor de Patrones de Citas',
                             style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -59,7 +59,7 @@ class BusinessIntelligencePage extends StatelessWidget {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Análisis automatizado de hábitos de consumo de clientes y recomendaciones de marketing dirigidas.',
+                      'Análisis automatizado de reservas, demanda y patrones de uso con recomendaciones operativas.',
                       style: TextStyle(color: Colors.white70, fontSize: 13),
                     ),
                   ],
@@ -117,36 +117,108 @@ class BusinessIntelligencePage extends StatelessWidget {
         _RecommendationItem(
           title: 'Sin datos suficientes',
           description:
-              'A medida que se registren más reservas, el motor IA sugerirá estrategias.',
+              'A medida que se registren más reservas, se mostrarán patrones de demanda y uso.',
           icon: Icons.info_outline,
           color: Colors.lightBlueAccent,
         )
       ];
     }
 
-    return [
+    final sorted = [...appointments]..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    final now = DateTime.now();
+    final last7Start = now.subtract(const Duration(days: 7));
+    final prev7Start = now.subtract(const Duration(days: 14));
+
+    final last7 = sorted.where((a) => a.dateTime.isAfter(last7Start)).toList();
+    final prev7 = sorted
+        .where((a) => a.dateTime.isAfter(prev7Start) && a.dateTime.isBefore(last7Start))
+        .toList();
+
+    final serviceCounts = <String, int>{};
+    final weekdayCounts = <int, int>{};
+    final hourCounts = <int, int>{};
+    for (final a in sorted) {
+      serviceCounts[a.serviceName] = (serviceCounts[a.serviceName] ?? 0) + 1;
+      weekdayCounts[a.dateTime.weekday] = (weekdayCounts[a.dateTime.weekday] ?? 0) + 1;
+      hourCounts[a.dateTime.hour] = (hourCounts[a.dateTime.hour] ?? 0) + 1;
+    }
+
+    final topService = serviceCounts.entries
+        .reduce((a, b) => a.value >= b.value ? a : b);
+    final topDay = weekdayCounts.entries
+        .reduce((a, b) => a.value >= b.value ? a : b);
+    final topHour = hourCounts.entries.reduce((a, b) => a.value >= b.value ? a : b);
+
+    final items = <_RecommendationItem>[];
+
+    final trendDiff = last7.length - prev7.length;
+    if (prev7.isNotEmpty) {
+      final percent = (trendDiff / prev7.length * 100).round();
+      items.add(
+        _RecommendationItem(
+          title: trendDiff >= 0
+              ? 'Demanda en crecimiento'
+              : 'Demanda en descenso',
+          description: trendDiff >= 0
+              ? 'En los últimos 7 días hubo ${last7.length} citas, ${percent.abs()}% más que en la semana anterior. Conviene reforzar disponibilidad.'
+              : 'En los últimos 7 días hubo ${last7.length} citas, ${percent.abs()}% menos que en la semana anterior. Conviene activar campañas de retorno.',
+          icon: trendDiff >= 0 ? Icons.trending_up : Icons.trending_down,
+          color: trendDiff >= 0 ? AppTheme.successColor : AppTheme.warningColor,
+        ),
+      );
+    }
+
+    final serviceShare = (topService.value / sorted.length * 100).round();
+    items.add(
       _RecommendationItem(
-        title: 'Campaña de Retención Sugerida',
+        title: 'Servicio más solicitado',
         description:
-            'Se detectó que el 30% de clientes vuelve cada 20 días. Enviar recordatorio automático a los 18 días.',
-        icon: Icons.notifications_active_outlined,
+            '${topService.key} concentra $serviceShare% de las citas registradas. Es el mejor candidato para combos o prioridad de stock.',
+        icon: Icons.content_cut,
         color: Colors.amber,
       ),
+    );
+
+    final dayLabel = _weekdayLabel(topDay.key);
+    final hourLabel = '${topHour.key.toString().padLeft(2, '0')}:00';
+    items.add(
       _RecommendationItem(
-        title: 'Horario de Alta Demanda Detectado',
+        title: 'Pico operativo detectado',
         description:
-            'Los viernes y sábados entre 17:00 y 20:00 están al 100% de capacidad. Considerar tarifas premium o reforzamiento de barberos.',
-        icon: Icons.trending_up,
-        color: AppTheme.successColor,
+            'El mayor volumen se concentra el $dayLabel alrededor de las $hourLabel. Ese bloque horario merece más atención en la agenda.',
+        icon: Icons.schedule,
+        color: AppTheme.primaryColor,
       ),
-      _RecommendationItem(
-        title: 'Oportunidad de Cross-Selling',
-        description:
-            'Los clientes que piden "Corte Clásico" también suelen consumir "Barba Express". Crear combo promocional.',
-        icon: Icons.card_giftcard,
-        color: Colors.purpleAccent,
-      ),
-    ];
+    );
+
+    final lastAppointment = sorted.last.dateTime;
+    final daysSinceLast = now.difference(lastAppointment).inDays;
+    if (daysSinceLast >= 10) {
+      items.add(
+        _RecommendationItem(
+          title: 'Retención recomendada',
+          description:
+              'La última cita registrada fue hace $daysSinceLast días. Conviene revisar mensajes de seguimiento o recordatorios.',
+          icon: Icons.notifications_active_outlined,
+          color: Colors.purpleAccent,
+        ),
+      );
+    }
+
+    return items;
+  }
+
+  String _weekdayLabel(int weekday) {
+    const labels = {
+      DateTime.monday: 'lunes',
+      DateTime.tuesday: 'martes',
+      DateTime.wednesday: 'miércoles',
+      DateTime.thursday: 'jueves',
+      DateTime.friday: 'viernes',
+      DateTime.saturday: 'sábado',
+      DateTime.sunday: 'domingo',
+    };
+    return labels[weekday] ?? 'día desconocido';
   }
 }
 

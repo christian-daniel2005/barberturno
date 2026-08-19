@@ -17,10 +17,19 @@ class BarbersFailed extends BarberEvent {
   BarbersFailed(this.message);
 }
 
-class PromoteBarber extends BarberEvent {
+class CreateBarber extends BarberEvent {
+  final String fullName;
   final String email;
+  final String phone;
+  final String password;
   final String specialty;
-  PromoteBarber({required this.email, required this.specialty});
+  CreateBarber({
+    required this.fullName,
+    required this.email,
+    required this.phone,
+    required this.password,
+    required this.specialty,
+  });
 }
 
 class UpdateBarber extends BarberEvent {

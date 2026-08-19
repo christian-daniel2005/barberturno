@@ -88,7 +88,10 @@ Barbero → confirma o rechaza la cita en su agenda
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Estructura del proyecto: frontend, backend, módulos y flujo de datos |
 | [docs/ENTORNO_DESARROLLO.md](docs/ENTORNO_DESARROLLO.md) | Instalación completa del entorno de desarrollo |
 | [docs/TRELLO.md](docs/TRELLO.md) | Organización del trabajo en equipo (tablero Trello) |
-| [CLAUDE.md](CLAUDE.md) | Contexto técnico y alcance del MVP |
+| [documentacion del ing/README_ORDEN.md](documentacion%20del%20ing/README_ORDEN.md) | Indice limpio para la documentacion de evaluacion y exposicion |
+| [INFORME_TECNICO_INGENIERIA_BARBERTURNO_V3.md](documentacion%20del%20ing/INFORME_TECNICO_INGENIERIA_BARBERTURNO_V3.md) | Informe técnico principal y estado general del sistema |
+| [REPORTE_DATABASE.md](documentacion%20del%20ing/REPORTE_DATABASE.md) | Diseño de base de datos, consultas e índices |
+| [ENTREGABLE_RUBRICA_BD.md](documentacion%20del%20ing/ENTREGABLE_RUBRICA_BD.md) | Evidencia directa contra la rúbrica de evaluación |
 
 ---
 
@@ -107,4 +110,4 @@ Barbero → confirma o rechaza la cita en su agenda
 ## ✅ Estado: MVP v1 completo
 
 Los 4 módulos (Cliente, Barbero, Administrador, Sistema) están implementados.
-Ver el detalle de funciones en [CLAUDE.md](CLAUDE.md).
+Ver el detalle de funciones en [documentacion del ing/README_ORDEN.md](documentacion%20del%20ing/README_ORDEN.md) y en los informes técnicos enlazados arriba.

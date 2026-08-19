@@ -353,3 +353,9 @@ feature/data/repositories → acceso a datos
  ↓
 Firebase (Firestore + Auth) → base de datos real
 ```
+# Estado real para la exposición
+
+- El proyecto sí está funcional para el ciclo principal: autenticación, cliente, reserva, agenda del barbero y panel de admin.
+- Lo que conviene presentar como “parcial” y no como cerrado al 100% es la fidelidad/redención de recompensas, la inteligencia de negocio avanzada y las notificaciones push.
+- Si el jurado pregunta por el alcance, la respuesta más honesta es que la app ya resuelve el flujo operativo central y varios módulos complementarios, pero todavía tiene áreas de maduración técnica.
+- Esta versión del documento debe leerse como una explicación del MVP funcional, no como una promesa de producto totalmente terminado.

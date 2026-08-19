@@ -74,6 +74,14 @@ class _UpcomingTab extends StatelessWidget {
     return StreamBuilder<List<AppointmentModel>>(
       stream: repo.watchClientUpcoming(clientId),
       builder: (context, snap) {
+        if (snap.hasError) {
+          return Center(
+            child: Text(
+              'No se pudieron cargar tus citas.',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+            ),
+          );
+        }
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }

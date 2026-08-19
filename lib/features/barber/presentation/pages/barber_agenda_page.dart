@@ -52,9 +52,9 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                 day: _date,
               ),
               builder: (context, snap) {
-                if (!snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
                 final appointments = snap.data!;
                 if (appointments.isEmpty) {
                   return Center(
@@ -188,8 +188,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed: () => _appointmentRepo.updateStatus(
-                  a.id, AppConstants.appointmentRejected),
+              onPressed: () => _changeStatus(a, AppConstants.appointmentRejected),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.errorColor,
                 side: const BorderSide(color: AppTheme.errorColor),
@@ -200,8 +199,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton(
-              onPressed: () => _appointmentRepo.updateStatus(
-                  a.id, AppConstants.appointmentConfirmed),
+              onPressed: () => _changeStatus(a, AppConstants.appointmentConfirmed),
               child: const Text('Confirmar'),
             ),
           ),
@@ -212,14 +210,39 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
       return SizedBox(
         width: double.infinity,
         child: ElevatedButton.icon(
-          onPressed: () => _appointmentRepo.updateStatus(
-              a.id, AppConstants.appointmentCompleted),
+          onPressed: () => _changeStatus(a, AppConstants.appointmentCompleted),
           icon: const Icon(Icons.check),
           label: const Text('Marcar como atendido'),
         ),
       );
     }
     return const SizedBox.shrink();
+  }
+
+  Future<void> _changeStatus(AppointmentModel a, String status) async {
+    try {
+      await _appointmentRepo.updateStatus(a.id, status);
+      if (!mounted) return;
+      final message = status == AppConstants.appointmentConfirmed
+          ? 'Cita confirmada.'
+          : status == AppConstants.appointmentCompleted
+              ? 'Cita marcada como atendida. Se agregaron 20 puntos al cliente.'
+              : 'Cita rechazada.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppTheme.successColor,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo actualizar la cita: $e'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
   }
 
   Future<void> _openBlockSheet(String barberId) async {

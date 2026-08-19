@@ -64,7 +64,6 @@ class _BookingPageState extends State<BookingPage> {
         barberId: _barber!.id,
         day: _date!,
       );
-      // Los bloqueos del barbero ocupan la duración de un slot de la barbería.
       final busyAll = [
         ...busy,
         ...blocks
@@ -170,7 +169,7 @@ class _BookingPageState extends State<BookingPage> {
           _serviceSelector(),
           const SizedBox(height: 28),
           if (_service != null) ...[
-            _stepTitle('3', 'Elige tu barbero'),
+            _stepTitle('3', _barberStepTitleFor(_service!)),
             const SizedBox(height: 12),
             _barberSelector(),
             const SizedBox(height: 28),
@@ -237,7 +236,7 @@ class _BookingPageState extends State<BookingPage> {
             final selected = _service?.id == s.id;
             return _selectableTile(
               selected: selected,
-              title: s.name,
+              title: _serviceDisplayTitle(s),
               subtitle:
                   '${s.category.isEmpty ? 'S/ ${s.price.toStringAsFixed(2)}' : '${s.category} • S/ ${s.price.toStringAsFixed(2)}'}  •  ${s.durationMinutes} min',
               icon: Icons.content_cut,
@@ -268,16 +267,12 @@ class _BookingPageState extends State<BookingPage> {
         if (barbers.isEmpty) {
           return _emptyHint('No hay barberos disponibles todavía.');
         }
-        // Filtra por especialidad del barbero según la categoría del servicio.
-        final category = _service?.category.trim().toLowerCase() ?? '';
         final filtered = barbers.where((b) {
-          if (category.isEmpty) return true;
-          final specialty = b.specialty.trim().toLowerCase();
-          return specialty.isEmpty || specialty.contains(category);
+          return _matchesServiceCategory(_service!, b.specialty);
         }).toList();
         if (filtered.isEmpty) {
           return _emptyHint(
-              'No hay barberos con la especialidad de este servicio todavía.');
+              'No hay personal con la especialidad de este servicio todavía.');
         }
         return Column(
           children: filtered.map((b) {
@@ -285,7 +280,7 @@ class _BookingPageState extends State<BookingPage> {
             return _selectableTile(
               selected: selected,
               title: b.name,
-              subtitle: b.specialty.isEmpty ? 'Barbero' : b.specialty,
+              subtitle: b.specialty.isEmpty ? 'Personal' : b.specialty,
               icon: Icons.person,
               onTap: () {
                 setState(() {
@@ -403,7 +398,6 @@ class _BookingPageState extends State<BookingPage> {
         if (branches.isEmpty) {
           return _emptyHint('Cargando sedes de Pampas Tayacaja...');
         }
-        // Asignar por defecto la primera sede si aún no hay ninguna seleccionada
         if (_branch == null && branches.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _branch == null) {
@@ -461,15 +455,17 @@ class _BookingPageState extends State<BookingPage> {
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
           const SizedBox(height: 14),
-          _summaryRow(Icons.store, _branch != null ? _branch!.name : 'Sede Central Pampas'),
+          _summaryRow(
+              Icons.store, _branch != null ? _branch!.name : 'Sede Central Pampas'),
           _summaryRow(Icons.content_cut, _service!.name),
           _summaryRow(Icons.person, _barber!.name),
           _summaryRow(Icons.calendar_today, dateLabel),
-          _summaryRow(
-              Icons.payments, 'Precio original: S/ ${originalPrice.toStringAsFixed(2)}'),
+          _summaryRow(Icons.payments,
+              'Precio original: S/ ${originalPrice.toStringAsFixed(2)}'),
           if (_appliedPromo != null)
             _summaryRow(
-                Icons.local_offer, 'Descuento (${_appliedPromo!.code}): -S/ ${discount.toStringAsFixed(2)}'),
+                Icons.local_offer,
+                '${_appliedPromo!.name.isEmpty ? _appliedPromo!.code : _appliedPromo!.name}: -S/ ${discount.toStringAsFixed(2)}'),
           const Divider(color: Colors.white24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -494,7 +490,7 @@ class _BookingPageState extends State<BookingPage> {
                   controller: _couponController,
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Código de Cupón (ej. CORTE20)',
+                    hintText: 'Código de campaña (ej. CORTE20)',
                     errorText: _couponError,
                     isDense: true,
                   ),
@@ -503,7 +499,8 @@ class _BookingPageState extends State<BookingPage> {
               const SizedBox(width: 8),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
                 onPressed: () async {
                   final code = _couponController.text;
@@ -517,7 +514,8 @@ class _BookingPageState extends State<BookingPage> {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('¡Cupón ${promo.code} aplicado! Descuento del ${promo.discountPercentage.toInt()}%'),
+                          content: Text(
+                              '¡Cupón ${promo.code} aplicado! Descuento del ${promo.discountPercentage.toInt()}%'),
                           backgroundColor: AppTheme.successColor,
                         ),
                       );
@@ -632,5 +630,113 @@ class _BookingPageState extends State<BookingPage> {
       child: Text(text,
           style: TextStyle(color: Colors.white.withValues(alpha: 0.6))),
     );
+  }
+
+  String _barberStepTitleFor(ServiceModel service) {
+    final serviceText = _serviceSearchText(service);
+
+    if (serviceText.contains('damas') ||
+        serviceText.contains('femen') ||
+        serviceText.contains('mujer')) {
+      return 'Elige a tu estilista';
+    }
+
+    if (serviceText.contains('facial') ||
+        serviceText.contains('limpieza') ||
+        serviceText.contains('piel')) {
+      return 'Elige a tu profesional';
+    }
+
+    return 'Elige tu barbero';
+  }
+
+  String _serviceDisplayTitle(ServiceModel service) {
+    final serviceText = _serviceSearchText(service);
+
+    if (serviceText.contains('damas') ||
+        serviceText.contains('femen') ||
+        serviceText.contains('mujer')) {
+      return 'SERVICIO DAMAS';
+    }
+
+    if (serviceText.contains('corte') ||
+        serviceText.contains('cabello') ||
+        serviceText.contains('varon') ||
+        serviceText.contains('varones') ||
+        serviceText.contains('hombre')) {
+      return 'SERVICIO VARONES';
+    }
+
+    return service.name;
+  }
+
+  bool _matchesServiceCategory(ServiceModel service, String specialty) {
+    final serviceText = _serviceSearchText(service);
+    final specialtyText = _normalizeText(specialty);
+
+    if (serviceText.isEmpty || specialtyText.isEmpty) {
+      return true;
+    }
+
+    if (serviceText.contains('damas') ||
+        serviceText.contains('femen') ||
+        serviceText.contains('mujer')) {
+      return specialtyText.contains('damas') ||
+          specialtyText.contains('femen') ||
+          specialtyText.contains('mujer') ||
+          specialtyText.contains('estil');
+    }
+
+    if (serviceText.contains('facial') ||
+        serviceText.contains('limpieza') ||
+        serviceText.contains('piel')) {
+      return specialtyText.contains('facial') ||
+          specialtyText.contains('limpieza') ||
+          specialtyText.contains('piel') ||
+          specialtyText.contains('profes');
+    }
+
+    if (serviceText.contains('barba') || serviceText.contains('afeitado')) {
+      return specialtyText.contains('barba') ||
+          specialtyText.contains('afeitado') ||
+          specialtyText.contains('aseado');
+    }
+
+    if (serviceText.contains('corte') ||
+        serviceText.contains('cabello') ||
+        serviceText.contains('varon') ||
+        serviceText.contains('varones') ||
+        serviceText.contains('hombre')) {
+      return specialtyText.contains('corte') ||
+          specialtyText.contains('cabello') ||
+          specialtyText.contains('fade') ||
+          specialtyText.contains('degradado');
+    }
+
+    return specialtyText.contains(serviceText);
+  }
+
+  String _serviceSearchText(ServiceModel service) {
+    return _normalizeText(
+      [
+        service.category,
+        service.name,
+        service.description,
+      ].where((value) => value.trim().isNotEmpty).join(' '),
+    );
+  }
+
+  String _normalizeText(String input) {
+    return input
+        .toLowerCase()
+        .replaceAll('á', 'a')
+        .replaceAll('é', 'e')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll('ú', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 }

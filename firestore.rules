@@ -100,13 +100,52 @@ service cloud.firestore {
       // Clientes pueden crear citas
       allow create: if isAuthenticated() &&
         request.resource.data.clientId == request.auth.uid;
-      // Cliente puede cancelar, barbero puede confirmar/rechazar/completar
-      allow update: if isAuthenticated() && (
-        resource.data.clientId == request.auth.uid ||
-        resource.data.barberId == request.auth.uid ||
-        isAdmin()
-      );
+      // Los campos sensibles quedan fijos. Solo cambia el estado según rol.
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.clientId == request.auth.uid &&
+         request.resource.data.clientId == resource.data.clientId &&
+         request.resource.data.barberId == resource.data.barberId &&
+         request.resource.data.serviceId == resource.data.serviceId &&
+         request.resource.data.serviceName == resource.data.serviceName &&
+         request.resource.data.servicePrice == resource.data.servicePrice &&
+         request.resource.data.dateTime == resource.data.dateTime &&
+         request.resource.data.durationMinutes == resource.data.durationMinutes &&
+         request.resource.data.notes == resource.data.notes &&
+         request.resource.data.createdAt == resource.data.createdAt &&
+         request.resource.data.status == 'cancelled') ||
+        (isAuthenticated() &&
+         resource.data.barberId == request.auth.uid &&
+         request.resource.data.clientId == resource.data.clientId &&
+         request.resource.data.barberId == resource.data.barberId &&
+         request.resource.data.serviceId == resource.data.serviceId &&
+         request.resource.data.serviceName == resource.data.serviceName &&
+         request.resource.data.servicePrice == resource.data.servicePrice &&
+         request.resource.data.dateTime == resource.data.dateTime &&
+         request.resource.data.durationMinutes == resource.data.durationMinutes &&
+         request.resource.data.notes == resource.data.notes &&
+         request.resource.data.createdAt == resource.data.createdAt &&
+         (
+           (resource.data.status == 'pending' &&
+             (request.resource.data.status == 'confirmed' ||
+              request.resource.data.status == 'rejected')) ||
+           (resource.data.status == 'confirmed' &&
+             request.resource.data.status == 'completed')
+         ));
       allow delete: if isAdmin();
+    }
+
+    // ===== SLOTS OCUPADOS (disponibilidad pública para autenticados) =====
+    match /busy_slots/{slotId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.clientId == request.auth.uid;
+      allow update, delete: if isAdmin() ||
+        (isAuthenticated() &&
+         (
+           resource.data.clientId == request.auth.uid ||
+           resource.data.barberId == request.auth.uid
+         ));
     }
 
     // ===== HORARIOS =====
@@ -115,11 +154,5 @@ service cloud.firestore {
       allow write: if isAdmin() || isBarber();
     }
 
-    // ===== SLOTS OCUPADOS (ANÓNIMOS) =====
-    match /busy_slots/{slotId} {
-      allow read: if isAuthenticated();
-      // Solo autenticados pueden registrar ocupación de slots
-      allow write: if isAuthenticated();
-    }
   }
 }

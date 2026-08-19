@@ -53,23 +53,21 @@ class ScheduleRepository {
   }) async {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
-    // Consulta solo por barberId; el tipo y el rango del día se filtran
-    // en el cliente para no requerir índice compuesto.
-    final snap = await _schedules.where('barberId', isEqualTo: barberId).get();
-    return snap.docs
-        .map((d) {
-          final data = d.data() as Map<String, dynamic>;
-          return MapEntry(d.id, data);
-        })
-        .where((e) {
-          if (e.value['type'] != 'block') return false;
-          final ts = e.value['dateTime'];
-          if (ts is! Timestamp) return false;
-          final dt = ts.toDate();
-          return !dt.isBefore(start) && dt.isBefore(end);
-        })
-        .map(
-            (e) => MapEntry(e.key, (e.value['dateTime'] as Timestamp).toDate()))
-        .toList();
+    final snap = await _schedules.get();
+    final blocks = snap.docs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['type'] != 'block') return false;
+      if (data['barberId'] != barberId) return false;
+      final ts = data['dateTime'];
+      if (ts is! Timestamp) return false;
+      final dt = ts.toDate();
+      return !dt.isBefore(start) && dt.isBefore(end);
+    }).map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return MapEntry(doc.id, (data['dateTime'] as Timestamp).toDate());
+    }).toList();
+
+    blocks.sort((a, b) => a.value.compareTo(b.value));
+    return blocks;
   }
 }

@@ -33,7 +33,7 @@ Al ser una base de datos NoSQL, no existen llaves foráneas (Foreign Keys) estri
 **Evaluación:** Aprobado.
 
 ## 7. Validación del MVP
-El esquema soporta el 100% de las funcionalidades del MVP v1:
+El esquema cubre las funcionalidades del MVP v1 definidas para el alcance actual:
 - Autenticación (vía Firebase Auth enlazado con `users`).
 - Visualización de servicios y barberos.
 - Creación, confirmación, rechazo y visualización de citas.
@@ -95,7 +95,7 @@ El diseño es de alta calidad y muy bien alineado al stack (Flutter + Firebase).
 4. **Actualizar Reglas de Firestore:** Restringir la lectura de `appointments` basándose en `request.auth.uid`.
 
 ## 18. Conclusiones
-La base de datos implementada satisface los objetivos del MVP v1. No se requiere, ni se aconseja, un rediseño de las colecciones ni cambio a un motor SQL, pues el esquema es óptimo y la estructura soporta el negocio. La refactorización debe concentrarse exclusivamente en optimización de consultas (índices), seguridad (reglas de lectura) y transaccionalidad concurrente.
+La base de datos implementada satisface los objetivos del MVP v1 definidos para el proyecto. No se requiere, ni se aconseja, un rediseño de las colecciones ni un cambio a un motor SQL, pues el esquema es coherente con el negocio. La refactorización debe concentrarse en optimización de consultas (índices), seguridad (reglas de lectura) y transaccionalidad concurrente.
 
 ## 19. Preparación para Sustentación
 **Puntos clave para defender frente al docente:**
@@ -106,3 +106,8 @@ La base de datos implementada satisface los objetivos del MVP v1. No se requiere
 ## 20. Anexos
 - *Ver `REPORTE_DATABASE.md` para detalle completo de campos, índices en JSON y ejemplos de Seed Data.*
 - *Ver especificación de Arquitectura en `AGENTS.md`.*
+# Aclaración de vigencia
+
+- Este informe debe usarse como evidencia histórica del análisis de base de datos.
+- Si hay diferencias con el código actual, manda la implementación vigente.
+- En particular, la fidelidad visible hoy se apoya en las citas atendidas y no en un saldo manual separado.

@@ -12,6 +12,7 @@ class AppointmentModel {
   final DateTime dateTime;
   final int durationMinutes;
   final String status; // pending, confirmed, rejected, completed, cancelled
+  final int pointsAwarded;
   final String? notes;
   final String? branchId;
   final String? branchName;
@@ -29,6 +30,7 @@ class AppointmentModel {
     required this.dateTime,
     required this.durationMinutes,
     required this.status,
+    this.pointsAwarded = 0,
     this.notes,
     this.branchId,
     this.branchName,
@@ -49,6 +51,7 @@ class AppointmentModel {
       dateTime: _parseTimestamp(data['dateTime']),
       durationMinutes: data['durationMinutes'] ?? 30,
       status: data['status'] ?? 'pending',
+      pointsAwarded: (data['pointsAwarded'] as num?)?.toInt() ?? 0,
       notes: data['notes'],
       branchId: data['branchId'],
       branchName: data['branchName'],
@@ -75,6 +78,7 @@ class AppointmentModel {
       'dateTime': Timestamp.fromDate(dateTime),
       'durationMinutes': durationMinutes,
       'status': status,
+      'pointsAwarded': pointsAwarded,
       'notes': notes,
       'branchId': branchId,
       'branchName': branchName,
@@ -95,6 +99,7 @@ class AppointmentModel {
       dateTime: dateTime,
       durationMinutes: durationMinutes,
       status: status ?? this.status,
+      pointsAwarded: pointsAwarded,
       notes: notes ?? this.notes,
       branchId: branchId,
       branchName: branchName,

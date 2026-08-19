@@ -13,7 +13,7 @@ class BarberBloc extends Bloc<BarberEvent, BarberState> {
     on<LoadBarbers>(_onLoad);
     on<BarbersUpdated>(_onUpdated);
     on<BarbersFailed>(_onFailed);
-    on<PromoteBarber>(_onPromote);
+    on<CreateBarber>(_onCreate);
     on<UpdateBarber>(_onUpdate);
     on<ToggleBarberActive>(_onToggle);
     on<RemoveBarber>(_onRemove);
@@ -37,18 +37,21 @@ class BarberBloc extends Bloc<BarberEvent, BarberState> {
     emit(BarberError(event.message));
   }
 
-  Future<void> _onPromote(
-      PromoteBarber event, Emitter<BarberState> emit) async {
+  Future<void> _onCreate(
+      CreateBarber event, Emitter<BarberState> emit) async {
     try {
-      await _repository.promoteUserToBarber(
+      await _repository.createBarberAccount(
+        fullName: event.fullName,
         email: event.email,
+        phone: event.phone,
+        password: event.password,
         specialty: event.specialty,
       );
-      emit(BarberFeedback('Barbero agregado correctamente'));
+      emit(BarberFeedback('Barbero creado correctamente'));
     } on BarberException catch (e) {
       emit(BarberFeedback(e.message, isError: true));
     } catch (_) {
-      emit(BarberFeedback('No se pudo agregar el barbero', isError: true));
+      emit(BarberFeedback('No se pudo crear el barbero', isError: true));
     }
   }
 

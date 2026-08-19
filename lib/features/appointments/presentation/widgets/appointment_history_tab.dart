@@ -31,6 +31,14 @@ class _AppointmentHistoryTabState extends State<AppointmentHistoryTab> {
     return StreamBuilder<List<AppointmentModel>>(
       stream: widget.repo.watchClientHistory(widget.clientId),
       builder: (context, snap) {
+        if (snap.hasError) {
+          return Center(
+            child: Text(
+              'No se pudo cargar el historial.',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+            ),
+          );
+        }
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }

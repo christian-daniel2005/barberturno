@@ -192,3 +192,9 @@ pantallas que no le corresponden.
 - **Comunicación:** los repositorios del frontend hablan directo con Firestore vía SDK.
 - **Tiempo real:** los datos se sincronizan solos mediante *streams*.
 - **Seguridad:** reglas declarativas en `firestore.rules` controlan permisos por rol.
+# Nota de lectura real
+
+- La arquitectura principal sigue siendo Clean Architecture por features, con Flutter como capa de presentación y Firestore/Firebase como soporte de datos y autenticación.
+- Para la defensa conviene aclarar que la arquitectura está bien montada para el MVP, pero algunas capacidades descritas en documentos antiguos ya no son fuente de verdad si chocan con el código actual.
+- En particular, la fidelidad actual debe entenderse desde citas atendidas y `pointsAwarded`, no como un ledger separado descrito en documentación vieja.
+- Esta sección sirve para ubicar la estructura técnica; no debe usarse sola para afirmar que todos los módulos avanzados están cerrados al 100%.
