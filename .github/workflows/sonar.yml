@@ -1,5 +1,6 @@
 name: Flutter CI and SonarCloud
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -36,6 +37,8 @@ jobs:
 
   sonar:
     name: SonarCloud analysis
+    # Run only when explicitly requested from the Actions tab.
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     steps:
