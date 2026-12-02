@@ -1,4 +1,4 @@
-name: SonarCloud
+name: Flutter CI and SonarCloud
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build and analyze
+    name: Flutter tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +25,28 @@ jobs:
         run: flutter pub get
         
       - name: Run Tests with Coverage
-        run: flutter test --coverage || true
+        run: flutter test --coverage
         
+      - name: Upload Flutter coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+
+  sonar:
+    name: SonarCloud analysis
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download Flutter coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-coverage
+          path: coverage
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
         env:
